@@ -86,12 +86,24 @@ def tg(method, **params):
         return {}
 
 
-def send(state, text):
+def send(state, text, html=False):
     if quiet_now():
         print("（安靜時段，不發通知）", text.splitlines()[0])
         return
     if state.get("chat_id"):
-        tg("sendMessage", chat_id=state["chat_id"], text=text)
+        if html:
+            tg("sendMessage", chat_id=state["chat_id"], text=text, parse_mode="HTML")
+        else:
+            tg("sendMessage", chat_id=state["chat_id"], text=text)
+
+
+def esc(x):
+    return str(x).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def code(x):
+    """Telegram 裡點一下就能複製的格式。"""
+    return f"<code>{esc(x)}</code>"
 
 
 def find_chat(state):
@@ -279,14 +291,16 @@ def scan(state, now):
         state["positions"].append(p)
         star = (f"⭐ 重點單（放量 {STAR_X} 倍以上，派網回測每筆平均約 +1.0%）\n"
                 if p["vol_x"] >= STAR_X else "")
+        entry_txt, stop_txt = f"{c:g}", f"{p['stop']:g}"
         send(state, (
-            f"{star}🔔 放量訊號：{base}/USDT 永續（派網）\n"
+            f"{esc(star)}🔔 放量訊號：{code(base)}（派網 USDT 永續）\n"
             f"成交量是平常的 {p['vol_x']} 倍，這小時漲了 {p['rise']}%\n\n"
-            f"參考做空進場價：{c:g}\n"
-            f"止損價（+{int(STOP * 100)}%）：{p['stop']:g}\n"
+            f"參考做空進場價：{code(entry_txt)}\n"
+            f"止損價（+{int(STOP * 100)}%）：{code(stop_txt)}\n"
             f"預計平倉：{myt(entry_time + 24 * H)}（馬來西亞時間）\n\n"
+            f"點一下代幣名字或價格就能複製。\n"
             f"※ 規則：1 倍槓桿、設好止損、滿 24 小時平倉。工具只做模擬記錄，不會真的下單。"
-        ))
+        ), html=True)
 
 
 # ---- 統計 ----
