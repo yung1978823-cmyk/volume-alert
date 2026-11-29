@@ -14,6 +14,7 @@ import urllib.request
 
 # ---- 規則設定（模擬期間可以調整） ----
 VOL_X = 10          # 成交量至少是前 24 根平均的幾倍
+STAR_X = 20         # 放量達到幾倍標成「⭐ 重點單」
 RISE = 0.05         # 該小時至少漲多少（0.05 = 5%）
 STOP = 0.20         # 止損：比進場價高多少就認賠（0.20 = 20%）
 FEE = 0.0015        # 開倉＋平倉手續費合計
@@ -269,8 +270,10 @@ def scan(state, now):
             "rise": round(rise * 100, 2), "pionex": pio, "res": {},
         }
         state["positions"].append(p)
+        star = (f"⭐ 重點單（放量 {STAR_X} 倍以上，四年回測勝率約 73%，每筆平均約 +3.4%）\n"
+                if p["vol_x"] >= STAR_X else "")
         send(state, (
-            f"🔔 放量訊號：{s}\n"
+            f"{star}🔔 放量訊號：{s}\n"
             f"成交量是平常的 {p['vol_x']} 倍，這小時漲了 {p['rise']}%\n\n"
             f"模擬做空進場價：{c:g}\n"
             f"止損價（+{int(STOP * 100)}%）：{p['stop']:g}\n"

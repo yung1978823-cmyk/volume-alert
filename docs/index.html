@@ -95,7 +95,7 @@ fetch("data.json?t=" + Date.now()).then(r => r.json()).then(d => {
     const fp = p.float_pct;
     const now = fp == null ? `<b>等待第一根 K 線</b>` : `<b class="${cls(fp)}">目前 ${sign(fp)}%</b>`;
     const px = p.last_price == null ? "" : `現價 ${esc(p.last_price)}`;
-    return `<div class="row"><div class="l"><b>${esc(p.symbol)}<span class="tag">${esc(PIO[p.pionex] || PIO.unknown)}</span></b><span>進場 ${esc(p.entry)}｜止損 ${esc(p.stop)}｜${esc(myt(p.entry_time))} 進場</span></div><div class="r">${now}<br><span>${esc(px)}</span></div></div>`;
+    return `<div class="row"><div class="l"><b>${(p.vol_x>=20)?"⭐ ":""}${esc(p.symbol)}<span class="tag">${esc(PIO[p.pionex] || PIO.unknown)}</span></b><span>進場 ${esc(p.entry)}｜止損 ${esc(p.stop)}｜${esc(myt(p.entry_time))} 進場</span></div><div class="r">${now}<br><span>${esc(px)}</span></div></div>`;
   }).join("") : `<div class="empty">目前沒有持有中的模擬單。</div>`;
 
   const levs = r.leverages || [1,2,3], holds = r.holds || [24,48,168];
@@ -107,7 +107,7 @@ fetch("data.json?t=" + Date.now()).then(r => r.json()).then(d => {
   }
   $("cmp").innerHTML = `<thead><tr><th>做法</th><th>筆數</th><th>勝率</th><th>每筆平均</th><th>總盈虧</th><th>爆倉</th></tr></thead><tbody>${rows.join("")}</tbody>`;
 
-  $("closed").innerHTML = closed.length ? closed.slice().reverse().map(p => { const c = p.res[MAIN]; return `<div class="row"><div class="l"><b>${esc(p.symbol)}<span class="tag">${esc(PIO[p.pionex] || PIO.unknown)}</span></b><span>${esc(myt(p.entry_time))} → ${esc(myt(c.exit_time))}｜${esc(c.reason)}</span></div><div class="r"><b class="${cls(c.pct)}">${sign(c.pct)}%</b><br><span>${sign(c.pnl)} USDT</span></div></div>`; }).join("") : `<div class="empty">還沒有平倉的模擬單。訊號不常出現，大約一週一到幾次。</div>`;
+  $("closed").innerHTML = closed.length ? closed.slice().reverse().map(p => { const c = p.res[MAIN]; return `<div class="row"><div class="l"><b>${(p.vol_x>=20)?"⭐ ":""}${esc(p.symbol)}<span class="tag">${esc(PIO[p.pionex] || PIO.unknown)}</span></b><span>${esc(myt(p.entry_time))} → ${esc(myt(c.exit_time))}｜${esc(c.reason)}</span></div><div class="r"><b class="${cls(c.pct)}">${sign(c.pct)}%</b><br><span>${sign(c.pnl)} USDT</span></div></div>`; }).join("") : `<div class="empty">還沒有平倉的模擬單。訊號不常出現，大約一週一到幾次。</div>`;
 
   $("rules").innerHTML = [
     `監看成交量最大的前 ${esc(r.top_n ?? 100)} 個幣（不含 BTC、ETH 和穩定幣）`,
