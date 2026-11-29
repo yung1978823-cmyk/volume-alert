@@ -1,1 +1,16 @@
-{"open": [], "closed": [], "last_signal": {}}
+{
+ "open": [],
+ "closed": [],
+ "last_signal": {},
+ "last_error": null,
+ "last_run": 1795945800324,
+ "rules": {
+  "vol_x": 10,
+  "rise_pct": 5.0,
+  "hold_h": 24,
+  "stop_pct": 20.0,
+  "fee_pct": 0.15,
+  "notional": 100,
+  "top_n": 100
+ }
+}
