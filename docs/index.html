@@ -53,7 +53,7 @@ ul.rules li{margin:4px 0}
   <p class="hint">以上是主要規則：1 倍槓桿、持有 24 小時。</p>
 
   <h2>持有中的模擬單</h2>
-  <p class="hint">「目前」是以最新一根 1 小時 K 線收盤價計算，每小時更新。</p>
+  <p class="hint">「目前」是以最新一根 1 小時 K 線收盤價計算，每小時更新。🌙 代表半夜 12 點到早上 9 點的訊號，只做模擬、不發通知。</p>
   <div class="card" id="open"></div>
 
   <h2>1 倍槓桿</h2>
@@ -99,7 +99,7 @@ fetch("data.json?t=" + Date.now()).then(r => r.json()).then(d => {
     const fp = p.float_pct;
     const now = fp == null ? `<b>等待第一根 K 線</b>` : `<b class="${cls(fp)}">目前 ${sign(fp)}%</b>`;
     const px = p.last_price == null ? "" : `現價 ${esc(p.last_price)}`;
-    return `<div class="row"><div class="l"><b>${(p.vol_x>=20)?"⭐ ":""}${esc(p.name || p.symbol)}</b><span>進場 ${esc(p.entry)}｜止損 ${esc(p.stop)}｜${esc(myt(p.entry_time))} 進場</span></div><div class="r">${now}<br><span>${esc(px)}</span></div></div>`;
+    return `<div class="row"><div class="l"><b>${(p.vol_x>=20)?"⭐ ":""}${p.quiet?"🌙 ":""}${esc(p.name || p.symbol)}</b><span>進場 ${esc(p.entry)}｜止損 ${esc(p.stop)}｜${esc(myt(p.entry_time))} 進場</span></div><div class="r">${now}<br><span>${esc(px)}</span></div></div>`;
   }).join("") : `<div class="empty">目前沒有持有中的模擬單。</div>`;
 
   const holds = r.holds || [24,48,168];
@@ -114,7 +114,7 @@ fetch("data.json?t=" + Date.now()).then(r => r.json()).then(d => {
     $("cmp" + lv).innerHTML = `<thead><tr><th>持有時間</th><th>筆數</th><th>勝率</th><th>每筆平均</th><th>總盈虧</th><th>爆倉</th></tr></thead><tbody>${rows.join("")}</tbody>`;
   }
 
-  $("closed").innerHTML = closed.length ? closed.slice().reverse().map(p => { const c = p.res[MAIN]; return `<div class="row"><div class="l"><b>${(p.vol_x>=20)?"⭐ ":""}${esc(p.name || p.symbol)}</b><span>${esc(myt(p.entry_time))} → ${esc(myt(c.exit_time))}｜${esc(c.reason)}</span></div><div class="r"><b class="${cls(c.pct)}">${sign(c.pct)}%</b><br><span>${sign(c.pnl)} USDT</span></div></div>`; }).join("") : `<div class="empty">還沒有平倉的模擬單。依過去一年的派網資料，大約一週 40 筆左右（⭐ 重點單約一半）。</div>`;
+  $("closed").innerHTML = closed.length ? closed.slice().reverse().map(p => { const c = p.res[MAIN]; return `<div class="row"><div class="l"><b>${(p.vol_x>=20)?"⭐ ":""}${p.quiet?"🌙 ":""}${esc(p.name || p.symbol)}</b><span>${esc(myt(p.entry_time))} → ${esc(myt(c.exit_time))}｜${esc(c.reason)}</span></div><div class="r"><b class="${cls(c.pct)}">${sign(c.pct)}%</b><br><span>${sign(c.pnl)} USDT</span></div></div>`; }).join("") : `<div class="empty">還沒有平倉的模擬單。依過去一年的派網資料，大約一週 40 筆左右（⭐ 重點單約一半）。</div>`;
 
   $("rules").innerHTML = [
     `監看派網所有加密貨幣永續合約（不含 BTC、ETH、股票和商品合約）`,

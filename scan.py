@@ -43,6 +43,11 @@ DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "data.js
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 H = 3600 * 1000
 HOLD_NAME = {24: "24小時", 48: "2天", 168: "7天"}
+QUIET = range(0, 9)    # 馬來西亞時間半夜 12 點到早上 9 點不發通知（只做模擬記錄）
+
+
+def quiet_now():
+    return time.gmtime(time.time() + 8 * 3600).tm_hour in QUIET
 
 
 def http_json(url, timeout=20):
@@ -82,6 +87,9 @@ def tg(method, **params):
 
 
 def send(state, text):
+    if quiet_now():
+        print("（安靜時段，不發通知）", text.splitlines()[0])
+        return
     if state.get("chat_id"):
         tg("sendMessage", chat_id=state["chat_id"], text=text)
 
@@ -266,6 +274,7 @@ def scan(state, now):
             "signal_time": last["t"], "entry_time": entry_time, "entry": c,
             "stop": round(c * (1 + STOP), 12), "vol_x": round(vol / avg, 1),
             "rise": round(rise * 100, 2), "pionex": "yes", "res": {},
+            "quiet": quiet_now(),
         }
         state["positions"].append(p)
         star = (f"⭐ 重點單（放量 {STAR_X} 倍以上，派網回測每筆平均約 +1.0%）\n"
@@ -300,8 +309,11 @@ def summary_text(state):
     return head + f"，目前持有 {len(open_main(state))} 筆。"
 
 
-def daily_text(state):
+def daily_text(state, now):
     lines = ["☀️ 每日總結", summary_text(state)]
+    night = [p for p in state["positions"] if p.get("quiet") and now - p["signal_time"] < 10 * H]
+    if night:
+        lines.append(f"\n昨晚 12 點到早上 9 點有 {len(night)} 個訊號，只做了模擬記錄（不用補做）。")
     op = open_main(state)
     if op:
         lines.append("\n持有中的模擬單（1 倍）：")
@@ -360,7 +372,7 @@ def main():
     day = time.strftime("%Y-%m-%d", time.gmtime(now / 1000 + 8 * 3600))
     if time.gmtime(now / 1000 + 8 * 3600).tm_hour == 9 and state.get("last_daily") != day:
         state["last_daily"] = day
-        send(state, daily_text(state))
+        send(state, daily_text(state, now))
     state["last_run"] = now
     state["rules"] = {"vol_x": VOL_X, "rise_pct": RISE * 100, "stop_pct": STOP * 100,
                       "fee_pct": FEE * 100, "notional": NOTIONAL, "source": "pionex",
