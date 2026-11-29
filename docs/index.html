@@ -9,14 +9,15 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif}
 .wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:26px;line-height:1.2;margin:4px 0 4px}
+h1{font-size:26px;line-height:1.2;margin:4px 0}
 .sub{color:var(--mute);font-size:14px;margin:0 0 18px}
 .badge{display:inline-block;background:var(--acc);color:#111;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;margin-bottom:8px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:6px}
 .k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .k b{display:block;font-size:26px;line-height:1.2}
 .k span{color:var(--mute);font-size:13px}
-h2{font-size:18px;margin:22px 0 10px}
+h2{font-size:18px;margin:24px 0 4px}
+.hint{color:var(--mute);font-size:13px;margin:0 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
 .row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
@@ -24,7 +25,14 @@ h2{font-size:18px;margin:22px 0 10px}
 .row .l span,.row .r span{color:var(--mute);font-size:13px}
 .row .r{text-align:right;white-space:nowrap}
 .pos{color:var(--up)}.neg{color:var(--down)}
+.tag{font-size:12px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);margin-left:6px;font-weight:400}
 .empty{color:var(--mute);padding:14px 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600;font-size:13px}
+tr.main td{font-weight:700}
 ul.rules{margin:0;padding:10px 0 10px 20px}
 ul.rules li{margin:4px 0}
 .note{color:var(--mute);font-size:13px;margin-top:20px}
@@ -42,9 +50,15 @@ ul.rules li{margin:4px 0}
     <div class="k"><b id="pnl">–</b><span>總盈虧（USDT）</span></div>
     <div class="k"><b id="avg">–</b><span>每筆平均</span></div>
   </div>
+  <p class="hint">以上是主要規則：1 倍槓桿、持有 24 小時。</p>
 
-  <h2>目前持有的模擬單</h2>
+  <h2>持有中的模擬單</h2>
+  <p class="hint">「目前」是以最新一根 1 小時 K 線收盤價計算，每小時更新。</p>
   <div class="card" id="open"></div>
+
+  <h2>不同做法比較</h2>
+  <p class="hint">同一批訊號，用不同槓桿和持有時間的結果（每筆保證金 100 USDT）。</p>
+  <div class="card scroll"><table id="cmp"></table></div>
 
   <h2>已平倉記錄（最新在上）</h2>
   <div class="card" id="closed"></div>
@@ -52,7 +66,7 @@ ul.rules li{margin:4px 0}
   <h2>目前的規則</h2>
   <div class="card"><ul class="rules" id="rules"></ul></div>
 
-  <p class="note">每小時自動檢查一次。數據來自幣安公開行情；實際操作前請確認你的平台有該幣的合約。過去的模擬結果不代表未來表現。</p>
+  <p class="note">每小時自動檢查一次。數據來自幣安公開行情；Pionex 標示代表該幣在 Pionex 有沒有永續合約。過去的模擬結果不代表未來表現。</p>
 </div>
 <script>
 {
@@ -61,26 +75,46 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const myt = ms => {const d = new Date(ms + 8*3600e3); const p = n => String(n).padStart(2,"0"); return `${p(d.getUTCMonth()+1)}/${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;};
 const cls = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
 const sign = v => (v > 0 ? "+" : "") + Number(v).toFixed(2);
+const PIO = {yes:"Pionex ✅", no:"Pionex ❌", unknown:"Pionex ？"};
+const HOLD = {24:"24 小時", 48:"2 天", 168:"7 天"};
 
 fetch("data.json?t=" + Date.now()).then(r => r.json()).then(d => {
-  const cl = d.closed || [], op = d.open || [];
+  const ps = d.positions || [], r = d.rules || {}, MAIN = r.main || "1x_24h";
   $("status").textContent = d.last_run ? `最後更新：${myt(d.last_run)}（馬來西亞時間）` + (d.last_error ? "｜上次執行有錯誤" : "") : "尚未開始運作";
-  const n = cl.length, wins = cl.filter(c => c.pct > 0).length, tot = cl.reduce((a,c) => a + c.pnl, 0), avg = n ? cl.reduce((a,c) => a + c.pct, 0)/n : 0;
+
+  const closed = ps.filter(p => p.res && p.res[MAIN]);
+  const open = ps.filter(p => !(p.res && p.res[MAIN]));
+  const m = closed.map(p => p.res[MAIN]);
+  const n = m.length, wins = m.filter(x => x.pct > 0).length, tot = m.reduce((a,x) => a + x.pnl, 0), avg = n ? m.reduce((a,x) => a + x.pct, 0)/n : 0;
   $("n").textContent = n;
   $("win").textContent = n ? Math.round(wins/n*100) + "%" : "–";
   $("pnl").textContent = n ? sign(tot) : "–"; $("pnl").className = cls(tot);
   $("avg").textContent = n ? sign(avg) + "%" : "–"; $("avg").className = cls(avg);
 
-  $("open").innerHTML = op.length ? op.map(p => `<div class="row"><div class="l"><b>${esc(p.symbol)}</b><span>進場 ${esc(p.entry)}｜止損 ${esc(p.stop)}</span></div><div class="r"><b>${esc(myt(p.entry_time))}</b><br><span>放量 ${esc(p.vol_x)} 倍・漲 ${esc(p.rise)}%</span></div></div>`).join("") : `<div class="empty">目前沒有持有中的模擬單。</div>`;
+  $("open").innerHTML = open.length ? open.map(p => {
+    const fp = p.float_pct;
+    const now = fp == null ? `<b>等待第一根 K 線</b>` : `<b class="${cls(fp)}">目前 ${sign(fp)}%</b>`;
+    const px = p.last_price == null ? "" : `現價 ${esc(p.last_price)}`;
+    return `<div class="row"><div class="l"><b>${esc(p.symbol)}<span class="tag">${esc(PIO[p.pionex] || PIO.unknown)}</span></b><span>進場 ${esc(p.entry)}｜止損 ${esc(p.stop)}｜${esc(myt(p.entry_time))} 進場</span></div><div class="r">${now}<br><span>${esc(px)}</span></div></div>`;
+  }).join("") : `<div class="empty">目前沒有持有中的模擬單。</div>`;
 
-  $("closed").innerHTML = cl.length ? cl.slice().reverse().map(c => `<div class="row"><div class="l"><b>${esc(c.symbol)}</b><span>${esc(myt(c.entry_time))} → ${esc(myt(c.exit_time))}｜${esc(c.reason)}</span></div><div class="r"><b class="${cls(c.pct)}">${sign(c.pct)}%</b><br><span>${sign(c.pnl)} USDT</span></div></div>`).join("") : `<div class="empty">還沒有平倉的模擬單。訊號不常出現，大約一週一到幾次。</div>`;
+  const levs = r.leverages || [1,2,3], holds = r.holds || [24,48,168];
+  const rows = [];
+  for (const lv of levs) for (const h of holds) {
+    const k = `${lv}x_${h}h`, rs = ps.filter(p => p.res && p.res[k]).map(p => p.res[k]);
+    const c = rs.length, w = rs.filter(x => x.pct > 0).length, t = rs.reduce((a,x) => a + x.pnl, 0), liq = rs.filter(x => x.reason === "爆倉").length;
+    rows.push(`<tr class="${k === MAIN ? "main" : ""}"><td>${lv} 倍・${esc(HOLD[h] || h + " 小時")}${k === MAIN ? "（主要）" : ""}</td><td>${c}</td><td>${c ? Math.round(w/c*100) + "%" : "–"}</td><td class="${cls(t)}">${c ? sign(c ? rs.reduce((a,x)=>a+x.pct,0)/c : 0) + "%" : "–"}</td><td class="${cls(t)}">${c ? sign(t) : "–"}</td><td>${liq}</td></tr>`);
+  }
+  $("cmp").innerHTML = `<thead><tr><th>做法</th><th>筆數</th><th>勝率</th><th>每筆平均</th><th>總盈虧</th><th>爆倉</th></tr></thead><tbody>${rows.join("")}</tbody>`;
 
-  const r = d.rules || {};
+  $("closed").innerHTML = closed.length ? closed.slice().reverse().map(p => { const c = p.res[MAIN]; return `<div class="row"><div class="l"><b>${esc(p.symbol)}<span class="tag">${esc(PIO[p.pionex] || PIO.unknown)}</span></b><span>${esc(myt(p.entry_time))} → ${esc(myt(c.exit_time))}｜${esc(c.reason)}</span></div><div class="r"><b class="${cls(c.pct)}">${sign(c.pct)}%</b><br><span>${sign(c.pnl)} USDT</span></div></div>`; }).join("") : `<div class="empty">還沒有平倉的模擬單。訊號不常出現，大約一週一到幾次。</div>`;
+
   $("rules").innerHTML = [
     `監看成交量最大的前 ${esc(r.top_n ?? 100)} 個幣（不含 BTC、ETH 和穩定幣）`,
     `1 小時成交量是前 24 小時平均的 ${esc(r.vol_x ?? 10)} 倍以上，而且漲 ${esc(r.rise_pct ?? 5)}% 以上`,
-    `模擬做空，每筆 ${esc(r.notional ?? 100)} USDT、1 倍槓桿`,
-    `價格比進場價高 ${esc(r.stop_pct ?? 20)}% 就止損，否則持有 ${esc(r.hold_h ?? 24)} 小時後平倉`,
+    `訊號出現後下一個小時開始模擬做空，每筆保證金 ${esc(r.notional ?? 100)} USDT`,
+    `價格比進場價高 ${esc(r.stop_pct ?? 20)}% 就止損`,
+    `主要規則：1 倍槓桿，沒碰到止損就持有 24 小時後平倉`,
     `每筆扣 ${esc(r.fee_pct ?? 0.15)}% 手續費`
   ].map(x => `<li>${x}</li>`).join("");
 }).catch(() => { $("status").textContent = "還沒有資料，第一次執行後就會出現。"; });

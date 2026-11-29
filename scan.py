@@ -2,8 +2,9 @@
 
 每小時執行一次：
 1. 檢查成交量最大的一批幣，上一根 1 小時 K 線是否「成交量 >= 前 24 根平均的 10 倍，而且漲 5% 以上」
-2. 有訊號就用假錢記錄一筆做空，並傳 Telegram 通知
-3. 檢查已開的模擬單：價格比進場價高 20% 就止損，持有滿 24 小時就平倉
+2. 有訊號就用假錢記錄一筆做空，查 Pionex 有沒有合約，並傳 Telegram 通知
+3. 每筆單同時比較 1/2/3 倍槓桿、持有 24 小時／2 天／7 天的結果
+4. 主要規則（1 倍、24 小時）：價格比進場價高 20% 就止損，否則滿 24 小時平倉
 """
 import json
 import os
@@ -14,11 +15,13 @@ import urllib.request
 # ---- 規則設定（模擬期間可以調整） ----
 VOL_X = 10          # 成交量至少是前 24 根平均的幾倍
 RISE = 0.05         # 該小時至少漲多少（0.05 = 5%）
-HOLD_H = 24         # 持有幾小時後平倉
 STOP = 0.20         # 止損：比進場價高多少就認賠（0.20 = 20%）
 FEE = 0.0015        # 開倉＋平倉手續費合計
-NOTIONAL = 100      # 每筆模擬金額（USDT，1 倍槓桿）
+NOTIONAL = 100      # 每筆模擬保證金（USDT）
 TOP_N = 100         # 監看成交量最大的前幾個幣
+LEVERAGES = [1, 2, 3]
+HOLDS = [24, 48, 168]          # 持有幾小時：24 小時、2 天、7 天
+MAIN = "1x_24h"                 # 主要規則（通知和網頁以它為準）
 EXCLUDE = {
     "BTC", "ETH", "USDC", "FDUSD", "TUSD", "USDE", "USD1", "EUR", "EURI", "XUSD",
     "BFUSD", "RLUSD", "USDS", "U", "FRAX", "PAXG", "XAUT", "WBTC", "WBETH", "BNSOL",
@@ -31,9 +34,11 @@ BASES = [
     "https://api1.binance.com",
     "https://api4.binance.com",
 ]
+PIONEX = "https://api.pionex.com/api/v1/common/symbols?type=PERP"
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "data.json")
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 H = 3600 * 1000
+HOLD_NAME = {24: "24小時", 48: "2天", 168: "7天"}
 
 
 def http_json(url, timeout=20):
@@ -94,7 +99,7 @@ def load():
         with open(DATA, encoding="utf-8") as f:
             return json.load(f)
     except FileNotFoundError:
-        return {"open": [], "closed": [], "last_signal": {}}
+        return {}
 
 
 def save(state):
@@ -103,6 +108,46 @@ def save(state):
         json.dump(state, f, ensure_ascii=False, indent=1)
 
 
+def variant_keys():
+    return [f"{lv}x_{h}h" for lv in LEVERAGES for h in HOLDS]
+
+
+# ---- Pionex 合約清單 ----
+_pionex = None
+
+
+def pionex_bases():
+    """回傳 Pionex 有永續合約的幣（代號集合）；讀不到就回傳 None。"""
+    global _pionex
+    if _pionex is None:
+        try:
+            j = http_json(PIONEX)
+            syms = (j.get("data") or {}).get("symbols") or []
+            _pionex = {s["symbol"].split("_")[0].upper() for s in syms if s.get("status") == "TRADING"}
+            print("Pionex 合約數量：", len(_pionex))
+        except Exception as e:  # noqa: BLE001
+            print("Pionex 讀取失敗：", e)
+            _pionex = set()
+    return _pionex or None
+
+
+def pionex_status(symbol):
+    base = symbol[:-4]
+    pb = pionex_bases()
+    if pb is None:
+        return "unknown"
+    cands = {base, base.replace("1000000", "").replace("1000", "").replace("1M", "", 1)}
+    return "yes" if cands & pb else "no"
+
+
+PIONEX_TEXT = {
+    "yes": "✅ Pionex 有這個幣的合約，可以操作",
+    "no": "❌ Pionex 沒有這個幣的合約，只做模擬記錄",
+    "unknown": "⚠️ 暫時無法確認 Pionex 有沒有合約，請自己在 App 查一下",
+}
+
+
+# ---- 行情 ----
 def universe():
     tick = market("/api/v3/ticker/24hr", type="MINI")
     rows = []
@@ -125,8 +170,67 @@ def closed_klines(symbol, now, **params):
     return [k for k in ks if k[6] < now]
 
 
+def calc(p, closes):
+    """依目前已收盤的 K 線，計算每一種做法的結果。closes: [(收盤時間, 收盤價), ...] 進場後依序。"""
+    stop_px = p["entry"] * (1 + STOP)
+    stop_i = None
+    for i, (_, c) in enumerate(closes[:max(HOLDS)]):
+        if c >= stop_px:
+            stop_i = i
+            break
+    for key in variant_keys():
+        if key in p["res"]:
+            continue
+        lv = int(key.split("x")[0])
+        hold = int(key.split("_")[1][:-1])
+        if stop_i is not None and stop_i < hold:
+            t, px = closes[stop_i]
+            reason = "止損"
+        elif len(closes) >= hold:
+            t, px = closes[hold - 1]
+            reason = f"{HOLD_NAME[hold]}到期"
+        else:
+            continue
+        move = (p["entry"] - px) / p["entry"]          # 做空：價格跌多少就賺多少
+        liq = 0.9 / lv
+        if -move >= liq:
+            pct, reason = -1.0, "爆倉"
+        else:
+            pct = max(-1.0, lv * (move - FEE))
+        p["res"][key] = {"pct": round(pct * 100, 2), "pnl": round(NOTIONAL * pct, 2),
+                         "exit": px, "exit_time": t, "reason": reason}
+
+
+def manage(state, now):
+    for p in state["positions"]:
+        if p.get("done"):
+            continue
+        try:
+            ks = closed_klines(p["symbol"], now, startTime=p["entry_time"], limit=min(1000, max(HOLDS) + 2))
+        except Exception as e:  # noqa: BLE001
+            print(p["symbol"], e)
+            continue
+        closes = [(k[6], float(k[4])) for k in ks]
+        if closes:
+            p["last_price"] = closes[-1][1]
+            p["last_time"] = closes[-1][0]
+            p["float_pct"] = round(((p["entry"] - closes[-1][1]) / p["entry"] - FEE) * 100, 2)
+        had_main = MAIN in p["res"]
+        calc(p, closes)
+        if not had_main and MAIN in p["res"]:
+            r = p["res"][MAIN]
+            icon = "🟢" if r["pct"] > 0 else "🔴"
+            send(state, (
+                f"{icon} 模擬平倉：{p['symbol']}（{r['reason']}）\n"
+                f"進場 {p['entry']:g} → 出場 {r['exit']:g}\n"
+                f"結果：{r['pct']:+.2f}%（以 {NOTIONAL} USDT、1 倍計：{r['pnl']:+.2f} USDT）\n\n"
+                + summary_text(state)
+            ))
+        if all(k in p["res"] for k in variant_keys()):
+            p["done"] = True
+
+
 def scan(state, now):
-    signals = []
     for s in universe():
         try:
             ks = closed_klines(s, now, limit=27)
@@ -136,97 +240,90 @@ def scan(state, now):
         if len(ks) < 25:
             continue
         last = ks[-1]
-        prev = ks[-25:-1]
-        avg = sum(float(k[7]) for k in prev) / 24
+        avg = sum(float(k[7]) for k in ks[-25:-1]) / 24
         vol = float(last[7])
         o, c = float(last[1]), float(last[4])
         if avg <= 0 or o <= 0:
             continue
         rise = c / o - 1
-        if vol >= VOL_X * avg and rise >= RISE:
-            if state["last_signal"].get(s) == last[0]:
-                continue
-            if any(p["symbol"] == s for p in state["open"]):
-                continue
-            state["last_signal"][s] = last[0]
-            entry_time = last[6] + 1
-            pos = {
-                "symbol": s,
-                "signal_time": last[0],
-                "entry_time": entry_time,
-                "entry": c,
-                "stop": round(c * (1 + STOP), 12),
-                "vol_x": round(vol / avg, 1),
-                "rise": round(rise * 100, 2),
-            }
-            state["open"].append(pos)
-            signals.append(pos)
-            send(state, (
-                f"🔔 放量訊號：{s}\n"
-                f"成交量是平常的 {pos['vol_x']} 倍，這小時漲了 {pos['rise']}%\n\n"
-                f"模擬做空進場價：{c:g}\n"
-                f"止損價（+{int(STOP*100)}%）：{pos['stop']:g}\n"
-                f"預計平倉：{myt(entry_time + HOLD_H * H)}（馬來西亞時間）\n\n"
-                f"※ 這是模擬記錄，沒有真的下單。若要實際操作，請先確認 Pionex 有這個幣的合約，並用 1 倍槓桿。"
-            ))
-    return signals
-
-
-def manage(state, now):
-    still = []
-    for p in state["open"]:
-        try:
-            ks = closed_klines(p["symbol"], now, startTime=p["entry_time"], limit=HOLD_H + 2)
-        except Exception as e:  # noqa: BLE001
-            print(p["symbol"], e)
-            still.append(p)
+        if vol < VOL_X * avg or rise < RISE:
             continue
-        exit_px, reason, exit_t = None, None, None
-        for i, k in enumerate(ks[:HOLD_H]):
-            c = float(k[4])
-            if c >= p["stop"]:
-                exit_px, reason, exit_t = c, "止損", k[6]
-                break
-            if i == HOLD_H - 1:
-                exit_px, reason, exit_t = c, "24小時到期", k[6]
-        if exit_px is None:
-            still.append(p)
+        if state["last_signal"].get(s) == last[0]:
             continue
-        pct = (p["entry"] - exit_px) / p["entry"] - FEE
-        rec = dict(p, exit=exit_px, exit_time=exit_t, reason=reason,
-                   pct=round(pct * 100, 2), pnl=round(NOTIONAL * pct, 2))
-        state["closed"].append(rec)
-        icon = "🟢" if pct > 0 else "🔴"
+        if any(p["symbol"] == s and MAIN not in p["res"] for p in state["positions"]):
+            continue
+        state["last_signal"][s] = last[0]
+        entry_time = last[6] + 1
+        pio = pionex_status(s)
+        p = {
+            "symbol": s, "signal_time": last[0], "entry_time": entry_time, "entry": c,
+            "stop": round(c * (1 + STOP), 12), "vol_x": round(vol / avg, 1),
+            "rise": round(rise * 100, 2), "pionex": pio, "res": {},
+        }
+        state["positions"].append(p)
         send(state, (
-            f"{icon} 模擬平倉：{p['symbol']}（{reason}）\n"
-            f"進場 {p['entry']:g} → 出場 {exit_px:g}\n"
-            f"結果：{rec['pct']:+.2f}%（以 {NOTIONAL} USDT 計：{rec['pnl']:+.2f} USDT）\n\n"
-            + summary_text(state)
+            f"🔔 放量訊號：{s}\n"
+            f"成交量是平常的 {p['vol_x']} 倍，這小時漲了 {p['rise']}%\n\n"
+            f"模擬做空進場價：{c:g}\n"
+            f"止損價（+{int(STOP * 100)}%）：{p['stop']:g}\n"
+            f"預計平倉：{myt(entry_time + 24 * H)}（馬來西亞時間）\n\n"
+            f"{PIONEX_TEXT[pio]}\n\n"
+            f"※ 這是模擬記錄，沒有真的下單。若要實際操作，請用 1 倍槓桿並設好止損。"
         ))
-    state["open"] = still
 
 
-def stats(state):
-    cl = state["closed"]
-    n = len(cl)
-    wins = sum(1 for c in cl if c["pct"] > 0)
-    total = sum(c["pnl"] for c in cl)
+# ---- 統計 ----
+def stats(state, key=MAIN):
+    rs = [p["res"][key] for p in state["positions"] if key in p["res"]]
+    n = len(rs)
+    wins = sum(1 for r in rs if r["pct"] > 0)
+    total = sum(r["pnl"] for r in rs)
     return n, wins, total
+
+
+def open_main(state):
+    return [p for p in state["positions"] if MAIN not in p["res"]]
 
 
 def summary_text(state):
     n, wins, total = stats(state)
-    if n == 0:
-        return f"累計：還沒有平倉的模擬單。目前持有 {len(state['open'])} 筆。"
-    return (f"累計 {n} 筆，勝率 {wins / n * 100:.0f}%，"
-            f"總盈虧 {total:+.2f} USDT，目前持有 {len(state['open'])} 筆。")
+    head = (f"累計 {n} 筆，勝率 {wins / n * 100:.0f}%，總盈虧 {total:+.2f} USDT"
+            if n else "累計：還沒有平倉的模擬單")
+    return head + f"，目前持有 {len(open_main(state))} 筆。"
+
+
+def daily_text(state):
+    lines = ["☀️ 每日總結", summary_text(state)]
+    op = open_main(state)
+    if op:
+        lines.append("\n持有中的模擬單（1 倍）：")
+        for p in op:
+            fp = p.get("float_pct")
+            now_txt = f"現價 {p['last_price']:g}，目前 {fp:+.2f}%" if fp is not None else "等待第一根 K 線"
+            lines.append(f"・{p['symbol']}：進場 {p['entry']:g}，{now_txt}")
+    lines.append("\n詳細記錄：https://yung1978823-cmyk.github.io/volume-alert/")
+    return "\n".join(lines)
+
+
+def migrate(state):
+    """舊版資料（open/closed）轉成新版（positions）。"""
+    state.setdefault("positions", [])
+    state.setdefault("last_signal", {})
+    for p in state.pop("open", []):
+        p.setdefault("res", {})
+        p.setdefault("pionex", "unknown")
+        state["positions"].append(p)
+    for c in state.pop("closed", []):
+        p = {k: c[k] for k in ("symbol", "signal_time", "entry_time", "entry", "stop", "vol_x", "rise") if k in c}
+        p["pionex"] = "unknown"
+        p["res"] = {MAIN: {"pct": c["pct"], "pnl": c["pnl"], "exit": c["exit"],
+                           "exit_time": c["exit_time"], "reason": c["reason"]}}
+        state["positions"].append(p)
 
 
 def main():
     state = load()
-    state.setdefault("open", [])
-    state.setdefault("closed", [])
-    state.setdefault("last_signal", {})
+    migrate(state)
     now = int(time.time() * 1000)
     find_chat(state)
     try:
@@ -238,13 +335,14 @@ def main():
         if state.get("last_error") is None:
             send(state, f"⚠️ 放量提醒執行時出錯：{e}")
         state["last_error"] = str(e)
-    hour_myt = time.gmtime(now / 1000 + 8 * 3600).tm_hour
-    if hour_myt == 9 and state.get("last_daily") != time.strftime("%Y-%m-%d", time.gmtime(now / 1000 + 8 * 3600)):
-        state["last_daily"] = time.strftime("%Y-%m-%d", time.gmtime(now / 1000 + 8 * 3600))
-        send(state, "☀️ 每日總結\n" + summary_text(state))
+    day = time.strftime("%Y-%m-%d", time.gmtime(now / 1000 + 8 * 3600))
+    if time.gmtime(now / 1000 + 8 * 3600).tm_hour == 9 and state.get("last_daily") != day:
+        state["last_daily"] = day
+        send(state, daily_text(state))
     state["last_run"] = now
-    state["rules"] = {"vol_x": VOL_X, "rise_pct": RISE * 100, "hold_h": HOLD_H,
-                      "stop_pct": STOP * 100, "fee_pct": FEE * 100, "notional": NOTIONAL, "top_n": TOP_N}
+    state["rules"] = {"vol_x": VOL_X, "rise_pct": RISE * 100, "stop_pct": STOP * 100,
+                      "fee_pct": FEE * 100, "notional": NOTIONAL, "top_n": TOP_N,
+                      "leverages": LEVERAGES, "holds": HOLDS, "main": MAIN}
     save(state)
 
 
