@@ -75,8 +75,9 @@ def find_chat(state):
     if state.get("chat_id"):
         return
     res = tg("getUpdates")
+    print("Telegram getUpdates ok:", res.get("ok"), "updates:", len(res.get("result", [])))
     for u in res.get("result", []):
-        msg = u.get("message") or {}
+        msg = u.get("message") or u.get("my_chat_member") or {}
         chat = msg.get("chat") or {}
         if chat.get("id"):
             state["chat_id"] = chat["id"]
