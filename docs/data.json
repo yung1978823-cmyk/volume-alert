@@ -1,9 +1,10 @@
 {
  "last_signal": {
-  "MARSCOINUSDT": 1795964400000
+  "MARSCOINUSDT": 1795964400000,
+  "ROBOUSDT": 1795971600000
  },
  "last_error": null,
- "last_run": 1795971918817,
+ "last_run": 1795975510796,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -35,9 +36,20 @@
    "rise": 6.34,
    "pionex": "yes",
    "res": {},
-   "last_price": 0.0304,
-   "last_time": 1795971599999,
-   "float_pct": -0.81
+   "last_price": 0.0312,
+   "last_time": 1795975199999,
+   "float_pct": -3.46
+  },
+  {
+   "symbol": "ROBOUSDT",
+   "signal_time": 1795971600000,
+   "entry_time": 1795975200000,
+   "entry": 0.00478,
+   "stop": 0.005736,
+   "vol_x": 10.6,
+   "rise": 16.59,
+   "pionex": "yes",
+   "res": {}
   }
  ]
 }
