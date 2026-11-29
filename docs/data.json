@@ -4,7 +4,7 @@
   "ROBOUSDT": 1795971600000
  },
  "last_error": null,
- "last_run": 1795982712195,
+ "last_run": 1795986313198,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -36,9 +36,9 @@
    "rise": 6.34,
    "pionex": "yes",
    "res": {},
-   "last_price": 0.0315,
-   "last_time": 1795982399999,
-   "float_pct": -4.45
+   "last_price": 0.0312,
+   "last_time": 1795985999999,
+   "float_pct": -3.46
   },
   {
    "symbol": "ROBOUSDT",
@@ -50,9 +50,9 @@
    "rise": 16.59,
    "pionex": "yes",
    "res": {},
-   "last_price": 0.00433,
-   "last_time": 1795982399999,
-   "float_pct": 9.26
+   "last_price": 0.00419,
+   "last_time": 1795985999999,
+   "float_pct": 12.19
   }
  ]
 }
