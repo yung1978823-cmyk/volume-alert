@@ -1,17 +1,26 @@
 {
- "open": [],
- "closed": [],
  "last_signal": {},
  "last_error": null,
- "last_run": 1795946183444,
+ "last_run": 1795953365875,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
-  "hold_h": 24,
   "stop_pct": 20.0,
   "fee_pct": 0.15,
   "notional": 100,
-  "top_n": 100
+  "top_n": 100,
+  "leverages": [
+   1,
+   2,
+   3
+  ],
+  "holds": [
+   24,
+   48,
+   168
+  ],
+  "main": "1x_24h"
  },
- "chat_id": 7784799636
+ "chat_id": 7784799636,
+ "positions": []
 }
