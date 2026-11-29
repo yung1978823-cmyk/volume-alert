@@ -56,9 +56,13 @@ ul.rules li{margin:4px 0}
   <p class="hint">「目前」是以最新一根 1 小時 K 線收盤價計算，每小時更新。</p>
   <div class="card" id="open"></div>
 
-  <h2>不同做法比較</h2>
-  <p class="hint">同一批訊號，用不同槓桿和持有時間的結果（每筆保證金 100 USDT）。</p>
-  <div class="card scroll"><table id="cmp"></table></div>
+  <h2>1 倍槓桿</h2>
+  <p class="hint">同一批訊號，持有不同時間的結果（每筆保證金 100 USDT）。</p>
+  <div class="card scroll"><table id="cmp1"></table></div>
+
+  <h2>2 倍槓桿</h2>
+  <p class="hint">同一批訊號，用 2 倍槓桿的結果（每筆保證金 100 USDT）。</p>
+  <div class="card scroll"><table id="cmp2"></table></div>
 
   <h2>已平倉記錄（最新在上）</h2>
   <div class="card" id="closed"></div>
@@ -98,14 +102,17 @@ fetch("data.json?t=" + Date.now()).then(r => r.json()).then(d => {
     return `<div class="row"><div class="l"><b>${(p.vol_x>=20)?"⭐ ":""}${esc(p.name || p.symbol)}</b><span>進場 ${esc(p.entry)}｜止損 ${esc(p.stop)}｜${esc(myt(p.entry_time))} 進場</span></div><div class="r">${now}<br><span>${esc(px)}</span></div></div>`;
   }).join("") : `<div class="empty">目前沒有持有中的模擬單。</div>`;
 
-  const levs = r.leverages || [1,2,3], holds = r.holds || [24,48,168];
-  const rows = [];
-  for (const lv of levs) for (const h of holds) {
-    const k = `${lv}x_${h}h`, rs = ps.filter(p => p.res && p.res[k]).map(p => p.res[k]);
-    const c = rs.length, w = rs.filter(x => x.pct > 0).length, t = rs.reduce((a,x) => a + x.pnl, 0), liq = rs.filter(x => x.reason === "爆倉").length;
-    rows.push(`<tr class="${k === MAIN ? "main" : ""}"><td>${lv} 倍・${esc(HOLD[h] || h + " 小時")}${k === MAIN ? "（主要）" : ""}</td><td>${c}</td><td>${c ? Math.round(w/c*100) + "%" : "–"}</td><td class="${cls(t)}">${c ? sign(c ? rs.reduce((a,x)=>a+x.pct,0)/c : 0) + "%" : "–"}</td><td class="${cls(t)}">${c ? sign(t) : "–"}</td><td>${liq}</td></tr>`);
+  const holds = r.holds || [24,48,168];
+  for (const lv of [1, 2]) {
+    const rows = [];
+    for (const h of holds) {
+      const k = `${lv}x_${h}h`, rs = ps.filter(p => p.res && p.res[k]).map(p => p.res[k]);
+      const c = rs.length, w = rs.filter(x => x.pct > 0).length, t = rs.reduce((a,x) => a + x.pnl, 0), liq = rs.filter(x => x.reason === "爆倉").length;
+      const av = c ? rs.reduce((a,x) => a + x.pct, 0)/c : 0;
+      rows.push(`<tr class="${k === MAIN ? "main" : ""}"><td>持有 ${esc(HOLD[h] || h + " 小時")}${k === MAIN ? "（主要）" : ""}</td><td>${c}</td><td>${c ? Math.round(w/c*100) + "%" : "–"}</td><td class="${cls(av)}">${c ? sign(av) + "%" : "–"}</td><td class="${cls(t)}">${c ? sign(t) : "–"}</td><td>${liq}</td></tr>`);
+    }
+    $("cmp" + lv).innerHTML = `<thead><tr><th>持有時間</th><th>筆數</th><th>勝率</th><th>每筆平均</th><th>總盈虧</th><th>爆倉</th></tr></thead><tbody>${rows.join("")}</tbody>`;
   }
-  $("cmp").innerHTML = `<thead><tr><th>做法</th><th>筆數</th><th>勝率</th><th>每筆平均</th><th>總盈虧</th><th>爆倉</th></tr></thead><tbody>${rows.join("")}</tbody>`;
 
   $("closed").innerHTML = closed.length ? closed.slice().reverse().map(p => { const c = p.res[MAIN]; return `<div class="row"><div class="l"><b>${(p.vol_x>=20)?"⭐ ":""}${esc(p.name || p.symbol)}</b><span>${esc(myt(p.entry_time))} → ${esc(myt(c.exit_time))}｜${esc(c.reason)}</span></div><div class="r"><b class="${cls(c.pct)}">${sign(c.pct)}%</b><br><span>${sign(c.pnl)} USDT</span></div></div>`; }).join("") : `<div class="empty">還沒有平倉的模擬單。依過去一年的派網資料，大約一週 40 筆左右（⭐ 重點單約一半）。</div>`;
 
