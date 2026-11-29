@@ -1,8 +1,8 @@
 """放量提醒：放量急漲後做空的模擬工具（只用假錢記錄，不會真的下單）。
 
 每小時執行一次：
-1. 檢查成交量最大的一批幣，上一根 1 小時 K 線是否「成交量 >= 前 24 根平均的 10 倍，而且漲 5% 以上」
-2. 有訊號就用假錢記錄一筆做空，查 Pionex 有沒有合約，並傳 Telegram 通知
+1. 檢查派網（Pionex）所有加密貨幣永續合約，上一根 1 小時 K 線是否「成交量 >= 前 24 根平均的 10 倍，而且漲 5% 以上」
+2. 有訊號就用假錢記錄一筆做空，並傳 Telegram 通知（價格、成交量都用派網合約的資料）
 3. 每筆單同時比較 1/2/3 倍槓桿、持有 24 小時／2 天／7 天的結果
 4. 主要規則（1 倍、24 小時）：價格比進場價高 20% 就止損，否則滿 24 小時平倉
 """
@@ -19,31 +19,26 @@ RISE = 0.05         # 該小時至少漲多少（0.05 = 5%）
 STOP = 0.20         # 止損：比進場價高多少就認賠（0.20 = 20%）
 FEE = 0.0015        # 開倉＋平倉手續費合計
 NOTIONAL = 100      # 每筆模擬保證金（USDT）
-TOP_N = 100         # 監看成交量最大的前幾個幣
 LEVERAGES = [1, 2, 3]
 HOLDS = [24, 48, 168]          # 持有幾小時：24 小時、2 天、7 天
 MAIN = "1x_24h"                 # 主要規則（通知和網頁以它為準）
-EXCLUDE = {
-    "BTC", "ETH", "USDC", "FDUSD", "TUSD", "USDE", "USD1", "EUR", "EURI", "XUSD",
-    "BFUSD", "RLUSD", "USDS", "U", "FRAX", "PAXG", "XAUT", "WBTC", "WBETH", "BNSOL",
-    "USDP", "DAI", "AEUR", "RWUSD",
-}
-# 幣安上的代幣化股票 / ETF（走勢跟美股開收盤，回測沒有包含）
-STOCK_TOKENS = {
-    "SOXLB", "SOXSB", "KORUB", "CRCLB", "NVDAB", "MSTRB", "MUB", "EWYB",
-    "SKHYB", "SNDKB", "SPCXB", "QQQB", "SNXXB", "ANTB", "NBISB",
-    "AAPLB", "TSLAB", "AMZNB", "GOOGLB", "GOOGB", "METAB", "MSFTB", "SPYB", "COINB",
-    "HOODB", "AMDB", "PLTRB", "TQQQB", "SQQQB",
-}
-EXCLUDE |= STOCK_TOKENS
-
-BASES = [
-    "https://data-api.binance.vision",
-    "https://api.binance.com",
-    "https://api1.binance.com",
-    "https://api4.binance.com",
-]
-PIONEX = "https://api.pionex.com/api/v1/common/symbols?type=PERP"
+EXCLUDE = {"BTC", "ETH", "USDC", "USD", "PAXG", "XAUT"}
+# 派網上的股票、ETF、商品合約（不是加密貨幣，回測沒有包含）
+NON_CRYPTO = set("""
+3SOXXX 8SNDKX AAOIX AAPLX ALABX AMATX AMDX AMZNX ANTDX ANTOX APPX ARMX ASMLX ASTSX AVGOX
+AXTIX BABAX BMNRX BNCX BNOX BRENTOIL BSPX CEGX CIFRX COHRX COINX COPPER CPERX CRCLX CRDOX
+CRMX CRWVX CSCOX CVXX CXMTX DELLX DRAMX EWJX EWYX EWZX FLNCX FUTUX GEVX GLWX GMEX GOOGLX
+GSGX HIMSX HOODX HPEX HYUNDAI IBMX INTCX IRENX KLACX KORUX LITEX LLYX LMTX LNGX LRCXX METAX
+MOSX MPX MRNAX MRVLX MSFTX MSTRX NATGAS NBISX NETX NFLXX NIOX NKEX NOKX NOWX NTRX NVDAX
+NVDLX OKLOX ONDSX ONX ORCLX PANWX PAYPX PENGX PLTRX QCOMX QNTX QQQX RGTIX RKLBX RTXX SHAZX
+SITMX SKHX SKHY SLVX SMCIX SMHX SMSN SNDKX SNXXX SOXLX SOXSX SOXXX SPCX SPYX STXX TQQQX
+TSLAX TSMX TTEX TTWOX TXNX UNGX UNHX UNITREEX URAX URNMX USARX USOX VGKX VSHX WDCX WTI XAG
+XAU XLPX XLVX XPD XPT XYZX OPENAI ANTHROPIC
+""".split())
+# 名字以 X 結尾、但其實是加密貨幣的（其他以 X 結尾的新合約，多半是股票，自動排除）
+CRYPTO_X = {"AAX", "ARX", "AVAX", "BEX", "BEAMX", "CFX", "CVX", "GMX", "IMX", "INX", "MUX",
+            "MYX", "SNX", "SPX", "STX", "TRX", "ZRX", "POLYX"}
+PIONEX_API = "https://api.pionex.com/api/v1"
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "data.json")
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 H = 3600 * 1000
@@ -56,14 +51,20 @@ def http_json(url, timeout=20):
         return json.load(r)
 
 
-def market(path, **params):
+def pionex(path, **params):
+    """呼叫派網公開 API，失敗會重試 3 次。"""
+    url = PIONEX_API + path + ("?" + urllib.parse.urlencode(params) if params else "")
     last = None
-    for base in BASES:
+    for i in range(3):
         try:
-            return http_json(base + path + "?" + urllib.parse.urlencode(params))
+            j = http_json(url)
+            if j.get("result"):
+                return j.get("data") or {}
+            last = j.get("message") or j.get("code")
         except Exception as e:  # noqa: BLE001
             last = e
-    raise RuntimeError(f"行情資料讀取失敗：{last}")
+        time.sleep(1 + i)
+    raise RuntimeError(f"派網資料讀取失敗：{last}")
 
 
 def tg(method, **params):
@@ -121,70 +122,60 @@ def variant_keys():
     return [f"{lv}x_{h}h" for lv in LEVERAGES for h in HOLDS]
 
 
-# ---- Pionex 合約清單 ----
-_pionex = None
+# ---- 派網合約與行情 ----
+def is_crypto(base):
+    if base in EXCLUDE or base in NON_CRYPTO:
+        return False
+    if base.endswith("X") and base not in CRYPTO_X:
+        return False
+    return True
 
 
-def pionex_bases():
-    """回傳 Pionex 有永續合約的幣（代號集合）；讀不到就回傳 None。"""
-    global _pionex
-    if _pionex is None:
-        try:
-            j = http_json(PIONEX)
-            syms = (j.get("data") or {}).get("symbols") or []
-            _pionex = {s["symbol"].split("_")[0].upper() for s in syms if s.get("status") == "TRADING"}
-            print("Pionex 合約數量：", len(_pionex))
-        except Exception as e:  # noqa: BLE001
-            print("Pionex 讀取失敗：", e)
-            _pionex = set()
-    return _pionex or None
-
-
-def pionex_status(symbol):
-    base = symbol[:-4]
-    pb = pionex_bases()
-    if pb is None:
-        return "unknown"
-    cands = {base, base.replace("1000000", "").replace("1000", "").replace("1M", "", 1)}
-    return "yes" if cands & pb else "no"
-
-
-PIONEX_TEXT = {
-    "yes": "✅ Pionex 有這個幣的合約，可以操作",
-    "no": "❌ Pionex 沒有這個幣的合約，只做模擬記錄",
-    "unknown": "⚠️ 暫時無法確認 Pionex 有沒有合約，請自己在 App 查一下",
-}
-
-
-# ---- 行情 ----
 def universe():
-    tick = market("/api/v3/ticker/24hr", type="MINI")
-    rows = []
-    for t in tick:
-        s = t["symbol"]
-        if not s.endswith("USDT"):
+    """派網所有正在交易的加密貨幣 USDT 永續合約。"""
+    syms = pionex("/common/symbols", type="PERP").get("symbols") or []
+    out = []
+    for x in syms:
+        sym = x.get("symbol", "")
+        parts = sym.split("_")
+        if len(parts) != 3 or parts[1] != "USDT" or x.get("status") != "TRADING":
             continue
-        base = s[:-4]
-        if base in EXCLUDE or base.endswith(("UP", "DOWN", "BULL", "BEAR")):
+        if is_crypto(parts[0]):
+            out.append(sym)
+    print("監看派網合約數量：", len(out))
+    return out
+
+
+def klines(pair, now, limit=500, end=None):
+    """派網 1 小時 K 線（只要已收盤的），由舊到新。
+    每根：{"t": 開盤時間, "ct": 收盤時間, "o","h","l","c", "qv": 成交額 USDT}"""
+    params = {"symbol": pair, "interval": "60M", "limit": limit}
+    if end:
+        params["endTime"] = end
+    rows = pionex("/market/klines", **params).get("klines") or []
+    out = []
+    for k in rows:
+        t = int(k["time"])
+        if t + H > now:
             continue
-        qv = float(t.get("quoteVolume") or 0)
-        if qv > 0:
-            rows.append((qv, s))
-    rows.sort(reverse=True)
-    return [s for _, s in rows[:TOP_N]]
+        c = float(k["close"])
+        out.append({"t": t, "ct": t + H - 1, "o": float(k["open"]), "h": float(k["high"]),
+                    "l": float(k["low"]), "c": c, "qv": float(k["volume"]) * c})
+    out.sort(key=lambda k: k["t"])
+    return out
 
 
-def closed_klines(symbol, now, **params):
-    ks = market("/api/v3/klines", symbol=symbol, interval="1h", **params)
-    return [k for k in ks if k[6] < now]
+def name(p):
+    return p.get("name") or p["symbol"]
 
 
-def calc(p, closes):
-    """依目前已收盤的 K 線，計算每一種做法的結果。closes: [(收盤時間, 收盤價), ...] 進場後依序。"""
+def calc(p, ks):
+    """依進場後已收盤的 K 線，計算每一種做法的結果。
+    止損：K 線最高價碰到「進場價 × 1.2」就算止損（跟派網的止損單一樣）。"""
     stop_px = p["entry"] * (1 + STOP)
     stop_i = None
-    for i, (_, c) in enumerate(closes[:max(HOLDS)]):
-        if c >= stop_px:
+    for i, k in enumerate(ks[:max(HOLDS)]):
+        if k["h"] >= stop_px:
             stop_i = i
             break
     for key in variant_keys():
@@ -193,10 +184,12 @@ def calc(p, closes):
         lv = int(key.split("x")[0])
         hold = int(key.split("_")[1][:-1])
         if stop_i is not None and stop_i < hold:
-            t, px = closes[stop_i]
+            k = ks[stop_i]
+            t, px = k["ct"], max(stop_px, k["o"])
             reason = "止損"
-        elif len(closes) >= hold:
-            t, px = closes[hold - 1]
+        elif len(ks) >= hold:
+            k = ks[hold - 1]
+            t, px = k["ct"], k["c"]
             reason = f"{HOLD_NAME[hold]}到期"
         else:
             continue
@@ -214,23 +207,25 @@ def manage(state, now):
     for p in state["positions"]:
         if p.get("done"):
             continue
+        need = max(HOLDS) + 2
+        end = min(now, p["entry_time"] + need * H)
         try:
-            ks = closed_klines(p["symbol"], now, startTime=p["entry_time"], limit=min(1000, max(HOLDS) + 2))
+            ks = klines(p["pair"], now, limit=need + 5, end=end)
         except Exception as e:  # noqa: BLE001
-            print(p["symbol"], e)
+            print(name(p), e)
             continue
-        closes = [(k[6], float(k[4])) for k in ks]
-        if closes:
-            p["last_price"] = closes[-1][1]
-            p["last_time"] = closes[-1][0]
-            p["float_pct"] = round(((p["entry"] - closes[-1][1]) / p["entry"] - FEE) * 100, 2)
+        ks = [k for k in ks if k["t"] >= p["entry_time"]]
+        if ks:
+            p["last_price"] = ks[-1]["c"]
+            p["last_time"] = ks[-1]["ct"]
+            p["float_pct"] = round(((p["entry"] - ks[-1]["c"]) / p["entry"] - FEE) * 100, 2)
         had_main = MAIN in p["res"]
-        calc(p, closes)
+        calc(p, ks)
         if not had_main and MAIN in p["res"]:
             r = p["res"][MAIN]
             icon = "🟢" if r["pct"] > 0 else "🔴"
             send(state, (
-                f"{icon} 模擬平倉：{p['symbol']}（{r['reason']}）\n"
+                f"{icon} 模擬平倉：{name(p)}（{r['reason']}）\n"
                 f"進場 {p['entry']:g} → 出場 {r['exit']:g}\n"
                 f"結果：{r['pct']:+.2f}%（以 {NOTIONAL} USDT、1 倍計：{r['pnl']:+.2f} USDT）\n\n"
                 + summary_text(state)
@@ -240,46 +235,48 @@ def manage(state, now):
 
 
 def scan(state, now):
-    for s in universe():
+    for pair in universe():
+        base = pair.split("_")[0]
         try:
-            ks = closed_klines(s, now, limit=27)
+            ks = klines(pair, now, limit=30)
         except Exception as e:  # noqa: BLE001
-            print(s, e)
+            print(pair, e)
             continue
+        time.sleep(0.05)
         if len(ks) < 25:
             continue
         last = ks[-1]
-        avg = sum(float(k[7]) for k in ks[-25:-1]) / 24
-        vol = float(last[7])
-        o, c = float(last[1]), float(last[4])
+        if now - last["ct"] > 2 * H:          # 太久沒有新 K 線（可能停止交易）
+            continue
+        avg = sum(k["qv"] for k in ks[-25:-1]) / 24
+        vol, o, c = last["qv"], last["o"], last["c"]
         if avg <= 0 or o <= 0:
             continue
         rise = c / o - 1
         if vol < VOL_X * avg or rise < RISE:
             continue
-        if state["last_signal"].get(s) == last[0]:
+        if state["last_signal"].get(base) == last["t"]:
             continue
-        if any(p["symbol"] == s and MAIN not in p["res"] for p in state["positions"]):
+        if any(p["symbol"] == base and MAIN not in p["res"] for p in state["positions"]):
             continue
-        state["last_signal"][s] = last[0]
-        entry_time = last[6] + 1
-        pio = pionex_status(s)
+        state["last_signal"][base] = last["t"]
+        entry_time = last["ct"] + 1
         p = {
-            "symbol": s, "signal_time": last[0], "entry_time": entry_time, "entry": c,
+            "symbol": base, "name": f"{base}/USDT", "pair": pair, "source": "pionex",
+            "signal_time": last["t"], "entry_time": entry_time, "entry": c,
             "stop": round(c * (1 + STOP), 12), "vol_x": round(vol / avg, 1),
-            "rise": round(rise * 100, 2), "pionex": pio, "res": {},
+            "rise": round(rise * 100, 2), "pionex": "yes", "res": {},
         }
         state["positions"].append(p)
-        star = (f"⭐ 重點單（放量 {STAR_X} 倍以上，四年回測勝率約 73%，每筆平均約 +3.4%）\n"
+        star = (f"⭐ 重點單（放量 {STAR_X} 倍以上，派網回測每筆平均約 +1.0%）\n"
                 if p["vol_x"] >= STAR_X else "")
         send(state, (
-            f"{star}🔔 放量訊號：{s}\n"
+            f"{star}🔔 放量訊號：{base}/USDT 永續（派網）\n"
             f"成交量是平常的 {p['vol_x']} 倍，這小時漲了 {p['rise']}%\n\n"
-            f"模擬做空進場價：{c:g}\n"
+            f"參考做空進場價：{c:g}\n"
             f"止損價（+{int(STOP * 100)}%）：{p['stop']:g}\n"
             f"預計平倉：{myt(entry_time + 24 * H)}（馬來西亞時間）\n\n"
-            f"{PIONEX_TEXT[pio]}\n\n"
-            f"※ 這是模擬記錄，沒有真的下單。若要實際操作，請用 1 倍槓桿並設好止損。"
+            f"※ 規則：1 倍槓桿、設好止損、滿 24 小時平倉。工具只做模擬記錄，不會真的下單。"
         ))
 
 
@@ -311,7 +308,7 @@ def daily_text(state):
         for p in op:
             fp = p.get("float_pct")
             now_txt = f"現價 {p['last_price']:g}，目前 {fp:+.2f}%" if fp is not None else "等待第一根 K 線"
-            lines.append(f"・{p['symbol']}：進場 {p['entry']:g}，{now_txt}")
+            lines.append(f"・{name(p)}：進場 {p['entry']:g}，{now_txt}")
     lines.append("\n詳細記錄：https://yung1978823-cmyk.github.io/volume-alert/")
     return "\n".join(lines)
 
@@ -332,9 +329,23 @@ def migrate(state):
         state["positions"].append(p)
 
 
+def to_pionex(state):
+    """舊的幣安記錄（例如 MARSCOINUSDT）改成派網合約格式。"""
+    for p in state["positions"]:
+        if p.get("pair"):
+            continue
+        sym = p["symbol"]
+        base = sym[:-4] if sym.endswith("USDT") else sym
+        p["symbol"], p["name"], p["pair"] = base, f"{base}/USDT", f"{base}_USDT_PERP"
+        p.setdefault("source", "binance")
+    old = state.get("last_signal", {})
+    state["last_signal"] = {(k[:-4] if k.endswith("USDT") else k): v for k, v in old.items()}
+
+
 def main():
     state = load()
     migrate(state)
+    to_pionex(state)
     now = int(time.time() * 1000)
     find_chat(state)
     try:
@@ -352,7 +363,7 @@ def main():
         send(state, daily_text(state))
     state["last_run"] = now
     state["rules"] = {"vol_x": VOL_X, "rise_pct": RISE * 100, "stop_pct": STOP * 100,
-                      "fee_pct": FEE * 100, "notional": NOTIONAL, "top_n": TOP_N,
+                      "fee_pct": FEE * 100, "notional": NOTIONAL, "source": "pionex",
                       "leverages": LEVERAGES, "holds": HOLDS, "main": MAIN}
     save(state)
 
