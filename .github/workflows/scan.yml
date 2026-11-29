@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: scan
@@ -15,6 +16,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,3 +32,13 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add docs/data.json
           git diff --cached --quiet || (git commit -m "update data" && git pull --rebase && git push)
+      # 備用：等到下一個整點過 5 分鐘，再自己啟動下一次（以防 GitHub 的定時排程延遲或沒有執行）
+      - name: Schedule next run
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          now=$(date +%s)
+          next=$(( (now / 3600 + 1) * 3600 + 300 ))
+          sleep $(( next - now ))
+          gh workflow run scan.yml --repo "${{ github.repository }}" --ref main
