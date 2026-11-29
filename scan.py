@@ -27,6 +27,14 @@ EXCLUDE = {
     "BFUSD", "RLUSD", "USDS", "U", "FRAX", "PAXG", "XAUT", "WBTC", "WBETH", "BNSOL",
     "USDP", "DAI", "AEUR", "RWUSD",
 }
+# 幣安上的代幣化股票 / ETF（走勢跟美股開收盤，回測沒有包含）
+STOCK_TOKENS = {
+    "SOXLB", "SOXSB", "KORUB", "CRCLB", "NVDAB", "MSTRB", "MUB", "EWYB",
+    "SKHYB", "SNDKB", "SPCXB", "QQQB", "SNXXB", "ANTB", "NBISB",
+    "AAPLB", "TSLAB", "AMZNB", "GOOGLB", "METAB", "MSFTB", "SPYB", "COINB",
+    "HOODB", "AMDB", "PLTRB", "TQQQB", "SQQQB",
+}
+EXCLUDE |= STOCK_TOKENS
 
 BASES = [
     "https://data-api.binance.vision",
