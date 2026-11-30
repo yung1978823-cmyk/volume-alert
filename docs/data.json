@@ -4,7 +4,7 @@
   "ROBO": 1795971600000
  },
  "last_error": null,
- "last_run": 1795993509930,
+ "last_run": 1795997108803,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -35,9 +35,9 @@
    "rise": 6.34,
    "pionex": "yes",
    "res": {},
-   "last_price": 0.03033,
-   "last_time": 1795993199999,
-   "float_pct": -0.58,
+   "last_price": 0.03087,
+   "last_time": 1795996799999,
+   "float_pct": -2.37,
    "name": "MARSCOIN/USDT",
    "pair": "MARSCOIN_USDT_PERP",
    "source": "binance"
@@ -52,9 +52,9 @@
    "rise": 16.59,
    "pionex": "yes",
    "res": {},
-   "last_price": 0.0042,
-   "last_time": 1795993199999,
-   "float_pct": 11.98,
+   "last_price": 0.00403,
+   "last_time": 1795996799999,
+   "float_pct": 15.54,
    "name": "ROBO/USDT",
    "pair": "ROBO_USDT_PERP",
    "source": "binance"
