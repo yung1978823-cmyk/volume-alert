@@ -4,10 +4,11 @@
   "ROBO": 1795971600000,
   "EUL": 1795996800000,
   "LYN": 1796000400000,
-  "BTR": 1796011200000
+  "BTR": 1796011200000,
+  "RE": 1796032800000
  },
  "last_error": null,
- "last_run": 1796033118205,
+ "last_run": 1796036712768,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -106,9 +107,9 @@
    "rise": 16.59,
    "pionex": "yes",
    "res": {},
-   "last_price": 0.00338,
-   "last_time": 1796032799999,
-   "float_pct": 29.11,
+   "last_price": 0.0034,
+   "last_time": 1796036399999,
+   "float_pct": 28.69,
    "name": "ROBO/USDT",
    "pair": "ROBO_USDT_PERP",
    "source": "binance",
@@ -197,9 +198,9 @@
    "pionex": "yes",
    "res": {},
    "quiet": false,
-   "last_price": 0.02022,
-   "last_time": 1796032799999,
-   "float_pct": -1.94,
+   "last_price": 0.02021,
+   "last_time": 1796036399999,
+   "float_pct": -1.89,
    "funding_pct": 0.027
   },
   {
@@ -216,10 +217,27 @@
    "pionex": "yes",
    "res": {},
    "quiet": false,
-   "last_price": 0.04189,
-   "last_time": 1796032799999,
+   "last_price": 0.0404,
+   "last_time": 1796036399999,
    "funding_pct": 0.011,
-   "float_pct": 0.31
+   "float_pct": 3.85
+  },
+  {
+   "symbol": "RE",
+   "name": "RE/USDT",
+   "pair": "RE_USDT_PERP",
+   "source": "pionex",
+   "signal_time": 1796032800000,
+   "entry_time": 1796036400000,
+   "entry": 0.234,
+   "stop": 0.2808,
+   "vol_x": 17.1,
+   "rise": 6.46,
+   "pionex": "yes",
+   "res": {},
+   "quiet": false,
+   "funding_at_signal": -3.55961e-05,
+   "skip": "funding"
   }
  ],
  "last_daily": "2026-11-30"
