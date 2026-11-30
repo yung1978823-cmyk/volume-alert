@@ -316,6 +316,10 @@ def scan(state, now):
         except Exception:  # noqa: BLE001
             last_fr = None
         p["funding_at_signal"] = last_fr
+        if p["vol_x"] < STAR_X:
+            p["skip"] = "small"             # 放量未到 20 倍：只做模擬記錄，不發通知
+            print("跳過（放量未到 20 倍）", base, p["vol_x"])
+            continue
         if last_fr is not None and last_fr < 0:
             p["skip"] = "funding"           # 資金費率是負數：做空要付錢，回測顯示不划算，直接跳過
             print("跳過（資金費率負數）", base, last_fr)
@@ -366,9 +370,11 @@ def daily_text(state, now):
     night = [p for p in state["positions"] if p.get("quiet") and now - p["signal_time"] < 10 * H]
     if night:
         lines.append(f"\n昨晚 12 點到早上 9 點有 {len(night)} 個訊號，只做了模擬記錄（不用補做）。")
-    skipped = [p for p in state["positions"] if p.get("skip") and now - p["signal_time"] < 24 * H]
-    if skipped:
-        lines.append(f"過去 24 小時有 {len(skipped)} 個訊號因為資金費率是負數，自動跳過了。")
+    recent = [p for p in state["positions"] if now - p["signal_time"] < 24 * H]
+    small = sum(1 for p in recent if p.get("skip") == "small")
+    fund = sum(1 for p in recent if p.get("skip") == "funding")
+    if small or fund:
+        lines.append(f"過去 24 小時自動跳過：放量未到 {STAR_X} 倍 {small} 個、資金費率負數 {fund} 個（只做模擬）。")
     op = open_main(state)
     if op:
         lines.append("\n持有中的模擬單（1 倍）：")
