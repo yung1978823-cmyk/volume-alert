@@ -19,17 +19,20 @@ h1{font-size:26px;line-height:1.2;margin:4px 0}
 h2{font-size:18px;margin:24px 0 4px}
 .hint{color:var(--mute);font-size:13px;margin:0 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
-.row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row{padding:12px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
-.row .l b{display:block}
-.row .l span,.row .r span{color:var(--mute);font-size:13px}
-.row .r{text-align:right;white-space:nowrap}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.row .top b{font-size:17px}
+.row .top .v{font-weight:700;white-space:nowrap}
+.row .meta{color:var(--mute);font-size:13px;margin-top:4px;line-height:1.6}
+.row .meta div{display:flex;justify-content:space-between;gap:8px}
 .pos{color:var(--up)}.neg{color:var(--down)}
 .tag{font-size:12px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);margin-left:6px;font-weight:400}
 .empty{color:var(--mute);padding:14px 0}
 .scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{white-space:normal}
 th:first-child,td:first-child{text-align:left}
 th{color:var(--mute);font-weight:600;font-size:13px}
 tr.main td{font-weight:700}
@@ -96,11 +99,15 @@ fetch("data.json?t=" + Date.now()).then(r => r.json()).then(d => {
   $("pnl").textContent = n ? sign(tot) : "–"; $("pnl").className = cls(tot);
   $("avg").textContent = n ? sign(avg) + "%" : "–"; $("avg").className = cls(avg);
 
+  const kv = (a, b) => `<div><span>${a}</span><span>${b}</span></div>`;
   $("open").innerHTML = open.length ? open.map(p => {
     const fp = p.float_pct;
-    const now = fp == null ? `<b>等待第一根 K 線</b>` : `<b class="${cls(fp)}">目前 ${sign(fp)}%</b>`;
-    const px = (p.last_price == null ? "" : `現價 ${esc(p.last_price)}`) + (p.funding_pct ? `｜資金費 ${sign(p.funding_pct)}%` : "");
-    return `<div class="row"><div class="l"><b>${(p.vol_x>=20)?"⭐ ":""}${p.quiet?"🌙 ":""}${esc(p.name || p.symbol)}</b><span>進場 ${esc(p.entry)}｜止損 ${esc(p.stop)}｜${esc(myt(p.entry_time))} 進場</span></div><div class="r">${now}<br><span>${esc(px)}</span></div></div>`;
+    const now = fp == null ? `<span class="v">等待第一根 K 線</span>` : `<span class="v ${cls(fp)}">目前 ${sign(fp)}%</span>`;
+    return `<div class="row"><div class="top"><b>${(p.vol_x>=20)?"⭐ ":""}${esc(p.name || p.symbol)}</b>${now}</div><div class="meta">`
+      + kv(`進場 ${esc(p.entry)}`, p.last_price == null ? "" : `現價 ${esc(p.last_price)}`)
+      + kv(`止損 ${esc(p.stop)}`, p.funding_pct ? `資金費 ${sign(p.funding_pct)}%` : "")
+      + kv(`${esc(myt(p.entry_time))} 進場`, `${esc(myt(p.entry_time + 24*3600e3))} 平倉`)
+      + `</div></div>`;
   }).join("") : `<div class="empty">目前沒有持有中的模擬單。</div>`;
 
   const holds = r.holds || [24,48,168];
@@ -110,12 +117,12 @@ fetch("data.json?t=" + Date.now()).then(r => r.json()).then(d => {
       const k = `${lv}x_${h}h`, rs = ps.filter(p => p.res && p.res[k]).map(p => p.res[k]);
       const c = rs.length, w = rs.filter(x => x.pct > 0).length, t = rs.reduce((a,x) => a + x.pnl, 0), liq = rs.filter(x => x.reason === "爆倉").length;
       const av = c ? rs.reduce((a,x) => a + x.pct, 0)/c : 0;
-      rows.push(`<tr class="${k === MAIN ? "main" : ""}"><td>持有 ${esc(HOLD[h] || h + " 小時")}${k === MAIN ? "（主要）" : ""}</td><td>${c}</td><td>${c ? Math.round(w/c*100) + "%" : "–"}</td><td class="${cls(av)}">${c ? sign(av) + "%" : "–"}</td><td class="${cls(t)}">${c ? sign(t) : "–"}</td><td>${liq}</td></tr>`);
+      rows.push(`<tr class="${k === MAIN ? "main" : ""}"><td>${esc(HOLD[h] || h + " 小時")}${k === MAIN ? "<br><small>（主要）</small>" : ""}</td><td>${c}</td><td>${c ? Math.round(w/c*100) + "%" : "–"}</td><td class="${cls(av)}">${c ? sign(av) + "%" : "–"}</td><td class="${cls(t)}">${c ? sign(t) : "–"}</td><td>${liq}</td></tr>`);
     }
     $("cmp" + lv).innerHTML = `<thead><tr><th>持有時間</th><th>筆數</th><th>勝率</th><th>每筆平均</th><th>總盈虧</th><th>爆倉</th></tr></thead><tbody>${rows.join("")}</tbody>`;
   }
 
-  $("closed").innerHTML = closed.length ? closed.slice().reverse().map(p => { const c = p.res[MAIN]; return `<div class="row"><div class="l"><b>${(p.vol_x>=20)?"⭐ ":""}${p.quiet?"🌙 ":""}${esc(p.name || p.symbol)}</b><span>${esc(myt(p.entry_time))} → ${esc(myt(c.exit_time))}｜${esc(c.reason)}</span></div><div class="r"><b class="${cls(c.pct)}">${sign(c.pct)}%</b><br><span>${sign(c.pnl)} USDT</span></div></div>`; }).join("") : `<div class="empty">還沒有平倉的模擬單。依過去一年的派網資料，大約一週 40 筆左右（⭐ 重點單約一半）。</div>`;
+  $("closed").innerHTML = closed.length ? closed.slice().reverse().map(p => { const c = p.res[MAIN]; return `<div class="row"><div class="top"><b>${(p.vol_x>=20)?"⭐ ":""}${esc(p.name || p.symbol)}</b><span class="v ${cls(c.pct)}">${sign(c.pct)}%</span></div><div class="meta">${kv(`${esc(myt(p.entry_time))} → ${esc(myt(c.exit_time))}`, `${sign(c.pnl)} USDT`)}${kv(esc(c.reason), c.funding ? `資金費 ${sign(c.funding)}%` : "")}</div></div>`; }).join("") : `<div class="empty">還沒有平倉的模擬單。</div>`;
 
   $("rules").innerHTML = [
     `監看派網所有加密貨幣永續合約（不含 BTC、ETH、股票和商品合約）`,
