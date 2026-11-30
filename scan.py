@@ -330,6 +330,7 @@ def scan(state, now):
             f"止損價（+{int(STOP * 100)}%）：{code(stop_txt)}\n"
             f"預計平倉：{myt(entry_time + 24 * H)}（馬來西亞時間）\n"
             f"{fr_line}\n"
+            f"⏰ 如果晚了才看到：現價比參考價 {code(entry_txt)} 低就可以做；比參考價高就不要做。\n\n"
             f"點一下代幣名字或價格就能複製。\n"
             f"※ 規則：1 倍槓桿、設好止損、滿 24 小時平倉。工具只做模擬記錄，不會真的下單。"
         ), html=True)
