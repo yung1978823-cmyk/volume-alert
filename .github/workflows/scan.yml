@@ -39,6 +39,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           now=$(date +%s)
-          next=$(( (now / 3600 + 1) * 3600 + 300 ))
+          next=$(( (now / 3600 + 1) * 3600 + 90 ))
           sleep $(( next - now ))
           gh workflow run scan.yml --repo "${{ github.repository }}" --ref main

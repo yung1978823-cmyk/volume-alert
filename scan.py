@@ -275,15 +275,26 @@ def manage(state, now):
             p["done"] = True
 
 
-def scan(state, now):
-    for pair in universe():
-        base = pair.split("_")[0]
+def fetch_all(pairs, now):
+    """同時抓多個合約的 K 線，讓通知更快發出。"""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(pair):
         try:
-            ks = klines(pair, now, limit=30)
+            return pair, klines(pair, now, limit=30)
         except Exception as e:  # noqa: BLE001
             print(pair, e)
+            return pair, None
+
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        return list(ex.map(one, pairs))
+
+
+def scan(state, now):
+    for pair, ks in fetch_all(universe(), now):
+        base = pair.split("_")[0]
+        if ks is None:
             continue
-        time.sleep(0.05)
         if len(ks) < 25:
             continue
         last = ks[-1]
@@ -422,8 +433,8 @@ def main():
     now = int(time.time() * 1000)
     find_chat(state)
     try:
-        manage(state, now)
         scan(state, now)
+        manage(state, now)
         state["last_error"] = None
     except Exception as e:  # noqa: BLE001
         print("錯誤：", e)
