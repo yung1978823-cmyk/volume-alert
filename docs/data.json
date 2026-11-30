@@ -7,7 +7,7 @@
   "BTR": 1796011200000
  },
  "last_error": null,
- "last_run": 1796018711185,
+ "last_run": 1796022313331,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -106,9 +106,9 @@
    "rise": 16.59,
    "pionex": "yes",
    "res": {},
-   "last_price": 0.00356,
-   "last_time": 1796018399999,
-   "float_pct": 25.35,
+   "last_price": 0.00355,
+   "last_time": 1796021999999,
+   "float_pct": 25.56,
    "name": "ROBO/USDT",
    "pair": "ROBO_USDT_PERP",
    "source": "binance",
@@ -126,12 +126,62 @@
    "vol_x": 455.5,
    "rise": 27.93,
    "pionex": "yes",
-   "res": {},
+   "res": {
+    "1x_24h": {
+     "pct": -21.69,
+     "pnl": -21.69,
+     "exit": 1.05264,
+     "exit_time": 1796021999999,
+     "reason": "止損",
+     "funding": -1.542
+    },
+    "1x_48h": {
+     "pct": -21.69,
+     "pnl": -21.69,
+     "exit": 1.05264,
+     "exit_time": 1796021999999,
+     "reason": "止損",
+     "funding": -1.542
+    },
+    "1x_168h": {
+     "pct": -21.69,
+     "pnl": -21.69,
+     "exit": 1.05264,
+     "exit_time": 1796021999999,
+     "reason": "止損",
+     "funding": -1.542
+    },
+    "2x_24h": {
+     "pct": -43.38,
+     "pnl": -43.38,
+     "exit": 1.05264,
+     "exit_time": 1796021999999,
+     "reason": "止損",
+     "funding": -3.085
+    },
+    "2x_48h": {
+     "pct": -43.38,
+     "pnl": -43.38,
+     "exit": 1.05264,
+     "exit_time": 1796021999999,
+     "reason": "止損",
+     "funding": -3.085
+    },
+    "2x_168h": {
+     "pct": -43.38,
+     "pnl": -43.38,
+     "exit": 1.05264,
+     "exit_time": 1796021999999,
+     "reason": "止損",
+     "funding": -3.085
+    }
+   },
    "quiet": false,
-   "last_price": 0.9727,
-   "last_time": 1796018399999,
-   "float_pct": -12.58,
-   "funding_pct": -1.542
+   "last_price": 1.0966,
+   "last_time": 1796021999999,
+   "float_pct": -26.7,
+   "funding_pct": -1.542,
+   "done": true
   },
   {
    "symbol": "LYN",
@@ -147,9 +197,9 @@
    "pionex": "yes",
    "res": {},
    "quiet": false,
-   "last_price": 0.01988,
-   "last_time": 1796018399999,
-   "float_pct": -0.23,
+   "last_price": 0.02019,
+   "last_time": 1796021999999,
+   "float_pct": -1.79,
    "funding_pct": 0.017
   },
   {
@@ -166,10 +216,10 @@
    "pionex": "yes",
    "res": {},
    "quiet": false,
-   "last_price": 0.04192,
-   "last_time": 1796018399999,
+   "last_price": 0.04215,
+   "last_time": 1796021999999,
    "funding_pct": 0,
-   "float_pct": 0.23
+   "float_pct": -0.32
   }
  ],
  "last_daily": "2026-11-30"
