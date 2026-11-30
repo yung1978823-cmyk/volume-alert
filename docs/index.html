@@ -53,11 +53,11 @@ ul.rules li{margin:4px 0}
   <p class="hint">以上是主要規則：1 倍槓桿、持有 24 小時。</p>
 
   <h2>持有中的模擬單</h2>
-  <p class="hint">「目前」是以最新一根 1 小時 K 線收盤價計算，每小時更新。🌙 代表半夜 12 點到早上 9 點的訊號，只做模擬、不發通知。</p>
+  <p class="hint">「目前」是以最新一根 1 小時 K 線收盤價計算，已扣手續費和資金費，每小時更新。🌙 代表半夜 12 點到早上 9 點的訊號，只做模擬、不發通知。</p>
   <div class="card" id="open"></div>
 
   <h2>1 倍槓桿</h2>
-  <p class="hint">同一批訊號，持有不同時間的結果（每筆保證金 100 USDT）。</p>
+  <p class="hint">同一批訊號，持有不同時間的結果（每筆保證金 100 USDT，已扣資金費）。</p>
   <div class="card scroll"><table id="cmp1"></table></div>
 
   <h2>2 倍槓桿</h2>
@@ -98,7 +98,7 @@ fetch("data.json?t=" + Date.now()).then(r => r.json()).then(d => {
   $("open").innerHTML = open.length ? open.map(p => {
     const fp = p.float_pct;
     const now = fp == null ? `<b>等待第一根 K 線</b>` : `<b class="${cls(fp)}">目前 ${sign(fp)}%</b>`;
-    const px = p.last_price == null ? "" : `現價 ${esc(p.last_price)}`;
+    const px = (p.last_price == null ? "" : `現價 ${esc(p.last_price)}`) + (p.funding_pct ? `｜資金費 ${sign(p.funding_pct)}%` : "");
     return `<div class="row"><div class="l"><b>${(p.vol_x>=20)?"⭐ ":""}${p.quiet?"🌙 ":""}${esc(p.name || p.symbol)}</b><span>進場 ${esc(p.entry)}｜止損 ${esc(p.stop)}｜${esc(myt(p.entry_time))} 進場</span></div><div class="r">${now}<br><span>${esc(px)}</span></div></div>`;
   }).join("") : `<div class="empty">目前沒有持有中的模擬單。</div>`;
 

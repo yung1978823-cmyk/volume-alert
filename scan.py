@@ -185,11 +185,22 @@ def klines(pair, now, limit=500, end=None):
     return out
 
 
+def funding_rates(pair):
+    """派網資金費紀錄：[(結算時間, 費率)]。費率是負數時，做空要付錢。"""
+    rows = pionex("/market/fundingRates", symbol=pair, limit=500).get("rates") or []
+    return sorted((int(r["fundingTime"]), float(r["fundingRate"])) for r in rows)
+
+
+def funding_sum(rates, start, end):
+    """做空在 (start, end] 之間收到（正數）或付出（負數）的資金費比例。"""
+    return sum(r for t, r in rates if start < t <= end)
+
+
 def name(p):
     return p.get("name") or p["symbol"]
 
 
-def calc(p, ks):
+def calc(p, ks, rates=()):
     """依進場後已收盤的 K 線，計算每一種做法的結果。
     止損：K 線最高價碰到「進場價 × 1.2」就算止損（跟派網的止損單一樣）。"""
     stop_px = p["entry"] * (1 + STOP)
@@ -214,13 +225,15 @@ def calc(p, ks):
         else:
             continue
         move = (p["entry"] - px) / p["entry"]          # 做空：價格跌多少就賺多少
+        fund = funding_sum(rates, p["entry_time"], t)   # 資金費（負數代表付出）
         liq = 0.9 / lv
         if -move >= liq:
             pct, reason = -1.0, "爆倉"
         else:
-            pct = max(-1.0, lv * (move - FEE))
+            pct = max(-1.0, lv * (move - FEE + fund))
         p["res"][key] = {"pct": round(pct * 100, 2), "pnl": round(NOTIONAL * pct, 2),
-                         "exit": px, "exit_time": t, "reason": reason}
+                         "exit": px, "exit_time": t, "reason": reason,
+                         "funding": round(lv * fund * 100, 3)}
 
 
 def manage(state, now):
@@ -235,19 +248,27 @@ def manage(state, now):
             print(name(p), e)
             continue
         ks = [k for k in ks if k["t"] >= p["entry_time"]]
+        try:
+            rates = funding_rates(p["pair"])
+        except Exception as e:  # noqa: BLE001
+            print(name(p), "資金費", e)
+            rates = []
         if ks:
+            fund = funding_sum(rates, p["entry_time"], now)
             p["last_price"] = ks[-1]["c"]
             p["last_time"] = ks[-1]["ct"]
-            p["float_pct"] = round(((p["entry"] - ks[-1]["c"]) / p["entry"] - FEE) * 100, 2)
+            p["funding_pct"] = round(fund * 100, 3)
+            p["float_pct"] = round(((p["entry"] - ks[-1]["c"]) / p["entry"] - FEE + fund) * 100, 2)
         had_main = MAIN in p["res"]
-        calc(p, ks)
+        calc(p, ks, rates)
         if not had_main and MAIN in p["res"]:
             r = p["res"][MAIN]
             icon = "🟢" if r["pct"] > 0 else "🔴"
             send(state, (
                 f"{icon} 模擬平倉：{name(p)}（{r['reason']}）\n"
                 f"進場 {p['entry']:g} → 出場 {r['exit']:g}\n"
-                f"結果：{r['pct']:+.2f}%（以 {NOTIONAL} USDT、1 倍計：{r['pnl']:+.2f} USDT）\n\n"
+                f"結果：{r['pct']:+.2f}%（以 {NOTIONAL} USDT、1 倍計：{r['pnl']:+.2f} USDT）\n"
+                f"其中資金費：{r.get('funding', 0):+.2f}%\n\n"
                 + summary_text(state)
             ))
         if all(k in p["res"] for k in variant_keys()):
@@ -289,15 +310,25 @@ def scan(state, now):
             "quiet": quiet_now(),
         }
         state["positions"].append(p)
-        star = (f"⭐ 重點單（放量 {STAR_X} 倍以上，派網回測每筆平均約 +1.0%）\n"
+        star = (f"⭐ 重點單（放量 {STAR_X} 倍以上，派網回測含資金費每筆平均約 +0.5%）\n"
                 if p["vol_x"] >= STAR_X else "")
         entry_txt, stop_txt = f"{c:g}", f"{p['stop']:g}"
+        try:
+            fr = funding_rates(pair)
+            last_fr = fr[-1][1] if fr else None
+        except Exception:  # noqa: BLE001
+            last_fr = None
+        p["funding_at_signal"] = last_fr
+        fr_line = ""
+        if last_fr is not None:
+            fr_line = f"上次資金費率：{last_fr * 100:+.3f}%" + ("（負數＝做空要付錢）" if last_fr < 0 else "") + "\n"
         send(state, (
             f"{esc(star)}🔔 放量訊號：{code(base)}（派網 USDT 永續）\n"
             f"成交量是平常的 {p['vol_x']} 倍，這小時漲了 {p['rise']}%\n\n"
             f"參考做空進場價：{code(entry_txt)}\n"
             f"止損價（+{int(STOP * 100)}%）：{code(stop_txt)}\n"
-            f"預計平倉：{myt(entry_time + 24 * H)}（馬來西亞時間）\n\n"
+            f"預計平倉：{myt(entry_time + 24 * H)}（馬來西亞時間）\n"
+            f"{fr_line}\n"
             f"點一下代幣名字或價格就能複製。\n"
             f"※ 規則：1 倍槓桿、設好止損、滿 24 小時平倉。工具只做模擬記錄，不會真的下單。"
         ), html=True)
