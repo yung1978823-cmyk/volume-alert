@@ -3,8 +3,8 @@
 每小時執行一次：
 1. 檢查派網（Pionex）所有加密貨幣永續合約，上一根 1 小時 K 線是否「成交量 >= 前 24 根平均的 10 倍，而且漲 5% 以上」
 2. 有訊號就用假錢記錄一筆做空，並傳 Telegram 通知（價格、成交量都用派網合約的資料）
-3. 每筆單同時比較 1/2 倍槓桿、持有 24 小時／2 天／7 天的結果
-4. 主要規則（1 倍、24 小時）：價格比進場價高 20% 就止損，否則滿 24 小時平倉
+3. 每筆單同時比較 1/2 倍槓桿、持有 24／36／48 小時的結果
+4. 主要規則（1 倍、36 小時）：價格比進場價高 20% 就止損，否則滿 36 小時平倉
 """
 import json
 import os
@@ -20,8 +20,9 @@ STOP = 0.20         # 止損：比進場價高多少就認賠（0.20 = 20%）
 FEE = 0.0015        # 開倉＋平倉手續費合計
 NOTIONAL = 100      # 每筆模擬保證金（USDT）
 LEVERAGES = [1, 2]
-HOLDS = [24, 48, 168]          # 持有幾小時：24 小時、2 天、7 天
-MAIN = "1x_24h"                 # 主要規則（通知和網頁以它為準）
+HOLDS = [24, 36, 48]           # 持有幾小時
+MAIN_HOLD = 36                  # 主要規則持有幾小時
+MAIN = f"1x_{MAIN_HOLD}h"        # 主要規則（通知和網頁以它為準）
 EXCLUDE = {"BTC", "ETH", "USDC", "USD", "PAXG", "XAUT"}
 # 派網上的股票、ETF、商品合約（不是加密貨幣，回測沒有包含）
 NON_CRYPTO = set("""
@@ -42,7 +43,7 @@ PIONEX_API = "https://api.pionex.com/api/v1"
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "data.json")
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 H = 3600 * 1000
-HOLD_NAME = {24: "24小時", 48: "2天", 168: "7天"}
+HOLD_NAME = {24: "24小時", 36: "36小時", 48: "48小時", 168: "7天"}
 QUIET = range(0, 9)    # 馬來西亞時間半夜 12 點到早上 9 點不發通知（只做模擬記錄）
 
 
@@ -343,11 +344,11 @@ def scan(state, now):
             f"成交量是平常的 {p['vol_x']} 倍，這小時漲了 {p['rise']}%\n\n"
             f"參考做空進場價：{code(entry_txt)}\n"
             f"止損價（+{int(STOP * 100)}%）：{code(stop_txt)}\n"
-            f"預計平倉：{myt(entry_time + 24 * H)}（馬來西亞時間）\n"
+            f"預計平倉：{myt(entry_time + MAIN_HOLD * H)}（馬來西亞時間）\n"
             f"{fr_line}\n"
             f"⏰ 如果晚了才看到：現價比參考價 {code(entry_txt)} 低就可以做；比參考價高就不要做。\n\n"
             f"點一下代幣名字或價格就能複製。\n"
-            f"※ 規則：1 倍槓桿、設好止損、滿 24 小時平倉。工具只做模擬記錄，不會真的下單。"
+            f"※ 規則：1 倍槓桿、設好止損、滿 {MAIN_HOLD} 小時平倉。工具只做模擬記錄，不會真的下單。"
         ), html=True)
 
 
@@ -413,6 +414,14 @@ def migrate(state):
         state["positions"].append(p)
 
 
+def reopen_missing(state):
+    """規則新增持有時間後，讓舊記錄補算新的結果。"""
+    keys = variant_keys()
+    for p in state["positions"]:
+        if p.get("done") and not all(k in p["res"] for k in keys):
+            p["done"] = False
+
+
 def to_pionex(state):
     """舊的幣安記錄（例如 MARSCOINUSDT）改成派網合約格式。"""
     for p in state["positions"]:
@@ -430,6 +439,7 @@ def main():
     state = load()
     migrate(state)
     to_pionex(state)
+    reopen_missing(state)
     now = int(time.time() * 1000)
     find_chat(state)
     try:
@@ -448,7 +458,7 @@ def main():
     state["last_run"] = now
     state["rules"] = {"vol_x": VOL_X, "rise_pct": RISE * 100, "stop_pct": STOP * 100,
                       "fee_pct": FEE * 100, "notional": NOTIONAL, "source": "pionex",
-                      "leverages": LEVERAGES, "holds": HOLDS, "main": MAIN}
+                      "leverages": LEVERAGES, "holds": HOLDS, "main": MAIN, "main_hold": MAIN_HOLD}
     save(state)
 
 

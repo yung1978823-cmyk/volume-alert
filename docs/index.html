@@ -53,7 +53,7 @@ ul.rules li{margin:4px 0}
     <div class="k"><b id="pnl">–</b><span>總盈虧（USDT）</span></div>
     <div class="k"><b id="avg">–</b><span>每筆平均</span></div>
   </div>
-  <p class="hint">以上是主要規則：1 倍槓桿、持有 24 小時。</p>
+  <p class="hint">以上是主要規則：1 倍槓桿、持有 36 小時。</p>
 
   <h2>持有中的模擬單</h2>
   <p class="hint">「目前」是以最新一根 1 小時 K 線收盤價計算，已扣手續費和資金費，每小時更新。只列出你會做的單（白天、放量 20 倍以上、資金費率是正數的訊號）。</p>
@@ -83,10 +83,11 @@ const myt = ms => {const d = new Date(ms + 8*3600e3); const p = n => String(n).p
 const cls = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
 const sign = v => (v > 0 ? "+" : "") + Number(v).toFixed(2);
 const PIO = {yes:"Pionex ✅", no:"Pionex ❌", unknown:"Pionex ？"};
-const HOLD = {24:"24 小時", 48:"2 天", 168:"7 天"};
+let DATA_MAIN_HOLD = 36;
+const HOLD = {24:"24 小時", 36:"36 小時", 48:"48 小時", 168:"7 天"};
 
 fetch("data.json?t=" + Date.now()).then(r => r.json()).then(d => {
-  const ps = d.positions || [], r = d.rules || {}, MAIN = r.main || "1x_24h";
+  const ps = d.positions || [], r = d.rules || {}, MAIN = r.main || "1x_36h"; DATA_MAIN_HOLD = r.main_hold || 36;
   $("status").textContent = d.last_run ? `最後更新：${myt(d.last_run)}（馬來西亞時間）` + (d.last_error ? "｜上次執行有錯誤" : "") : "尚未開始運作";
 
   const act = p => !p.quiet && !p.skip;   // 你會做的單：白天、資金費率不是負數
@@ -106,7 +107,7 @@ fetch("data.json?t=" + Date.now()).then(r => r.json()).then(d => {
     return `<div class="row"><div class="top"><b>${(p.vol_x>=20)?"⭐ ":""}${esc(p.name || p.symbol)}</b>${now}</div><div class="meta">`
       + kv(`進場 ${esc(p.entry)}`, p.last_price == null ? "" : `現價 ${esc(p.last_price)}`)
       + kv(`止損 ${esc(p.stop)}`, p.funding_pct ? `資金費 ${sign(p.funding_pct)}%` : "")
-      + kv(`${esc(myt(p.entry_time))} 進場`, `${esc(myt(p.entry_time + 24*3600e3))} 平倉`)
+      + kv(`${esc(myt(p.entry_time))} 進場`, `${esc(myt(p.entry_time + (DATA_MAIN_HOLD||36)*3600e3))} 平倉`)
       + `</div></div>`;
   }).join("") : `<div class="empty">目前沒有持有中的模擬單。</div>`;
 
@@ -129,7 +130,7 @@ fetch("data.json?t=" + Date.now()).then(r => r.json()).then(d => {
     `1 小時成交量是前 24 小時平均的 ${esc(r.vol_x ?? 10)} 倍以上，而且漲 ${esc(r.rise_pct ?? 5)}% 以上`,
     `訊號出現後下一個小時開始模擬做空，每筆保證金 ${esc(r.notional ?? 100)} USDT`,
     `價格比進場價高 ${esc(r.stop_pct ?? 20)}% 就止損`,
-    `主要規則：1 倍槓桿，沒碰到止損就持有 24 小時後平倉`,
+    `主要規則：1 倍槓桿，沒碰到止損就持有 ${esc(r.main_hold ?? 36)} 小時後平倉`,
     `每筆扣 ${esc(r.fee_pct ?? 0.15)}% 手續費，以及實際的資金費`,
     `只通知 ⭐ 重點單（放量 20 倍以上）；10 到 20 倍的訊號只做模擬記錄`,
     `資金費率是負數的訊號自動跳過，不發通知`,
