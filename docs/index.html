@@ -53,11 +53,11 @@ ul.rules li{margin:4px 0}
   <p class="hint">以上是主要規則：1 倍槓桿、持有 24 小時。</p>
 
   <h2>持有中的模擬單</h2>
-  <p class="hint">「目前」是以最新一根 1 小時 K 線收盤價計算，已扣手續費和資金費，每小時更新。🌙 代表半夜 12 點到早上 9 點的訊號，只做模擬、不發通知。</p>
+  <p class="hint">「目前」是以最新一根 1 小時 K 線收盤價計算，已扣手續費和資金費，每小時更新。只列出你會做的單（白天、資金費率是正數的訊號）。</p>
   <div class="card" id="open"></div>
 
   <h2>1 倍槓桿</h2>
-  <p class="hint">同一批訊號，持有不同時間的結果（每筆保證金 100 USDT，已扣資金費）。</p>
+  <p class="hint">所有訊號（包括半夜和跳過的）持有不同時間的結果，供研究比較（每筆保證金 100 USDT，已扣資金費）。</p>
   <div class="card scroll"><table id="cmp1"></table></div>
 
   <h2>2 倍槓桿</h2>
@@ -86,8 +86,9 @@ fetch("data.json?t=" + Date.now()).then(r => r.json()).then(d => {
   const ps = d.positions || [], r = d.rules || {}, MAIN = r.main || "1x_24h";
   $("status").textContent = d.last_run ? `最後更新：${myt(d.last_run)}（馬來西亞時間）` + (d.last_error ? "｜上次執行有錯誤" : "") : "尚未開始運作";
 
-  const closed = ps.filter(p => p.res && p.res[MAIN]);
-  const open = ps.filter(p => !(p.res && p.res[MAIN]));
+  const act = p => !p.quiet && !p.skip;   // 你會做的單：白天、資金費率不是負數
+  const closed = ps.filter(p => p.res && p.res[MAIN] && act(p));
+  const open = ps.filter(p => !(p.res && p.res[MAIN]) && act(p));
   const m = closed.map(p => p.res[MAIN]);
   const n = m.length, wins = m.filter(x => x.pct > 0).length, tot = m.reduce((a,x) => a + x.pnl, 0), avg = n ? m.reduce((a,x) => a + x.pct, 0)/n : 0;
   $("n").textContent = n;
@@ -122,7 +123,9 @@ fetch("data.json?t=" + Date.now()).then(r => r.json()).then(d => {
     `訊號出現後下一個小時開始模擬做空，每筆保證金 ${esc(r.notional ?? 100)} USDT`,
     `價格比進場價高 ${esc(r.stop_pct ?? 20)}% 就止損`,
     `主要規則：1 倍槓桿，沒碰到止損就持有 24 小時後平倉`,
-    `每筆扣 ${esc(r.fee_pct ?? 0.15)}% 手續費`
+    `每筆扣 ${esc(r.fee_pct ?? 0.15)}% 手續費，以及實際的資金費`,
+    `資金費率是負數的訊號自動跳過，不發通知`,
+    `半夜 12 點到早上 9 點的訊號不發通知`
   ].map(x => `<li>${x}</li>`).join("");
 }).catch(() => { $("status").textContent = "還沒有資料，第一次執行後就會出現。"; });
 }

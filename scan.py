@@ -261,7 +261,7 @@ def manage(state, now):
             p["float_pct"] = round(((p["entry"] - ks[-1]["c"]) / p["entry"] - FEE + fund) * 100, 2)
         had_main = MAIN in p["res"]
         calc(p, ks, rates)
-        if not had_main and MAIN in p["res"]:
+        if not had_main and MAIN in p["res"] and actionable(p):
             r = p["res"][MAIN]
             icon = "🟢" if r["pct"] > 0 else "🔴"
             send(state, (
@@ -310,18 +310,19 @@ def scan(state, now):
             "quiet": quiet_now(),
         }
         state["positions"].append(p)
-        star = (f"⭐ 重點單（放量 {STAR_X} 倍以上，派網回測含資金費每筆平均約 +0.5%）\n"
-                if p["vol_x"] >= STAR_X else "")
-        entry_txt, stop_txt = f"{c:g}", f"{p['stop']:g}"
         try:
             fr = funding_rates(pair)
             last_fr = fr[-1][1] if fr else None
         except Exception:  # noqa: BLE001
             last_fr = None
         p["funding_at_signal"] = last_fr
-        fr_line = ""
-        if last_fr is not None:
-            fr_line = f"上次資金費率：{last_fr * 100:+.3f}%" + ("（負數＝做空要付錢）" if last_fr < 0 else "") + "\n"
+        if last_fr is not None and last_fr < 0:
+            p["skip"] = "funding"           # 資金費率是負數：做空要付錢，回測顯示不划算，直接跳過
+            print("跳過（資金費率負數）", base, last_fr)
+            continue
+        star = f"⭐ 重點單（放量 {STAR_X} 倍以上）\n" if p["vol_x"] >= STAR_X else ""
+        entry_txt, stop_txt = f"{c:g}", f"{p['stop']:g}"
+        fr_line = f"資金費率：{last_fr * 100:+.3f}%（正數，做空可以收錢）\n" if last_fr is not None else ""
         send(state, (
             f"{esc(star)}🔔 放量訊號：{code(base)}（派網 USDT 永續）\n"
             f"成交量是平常的 {p['vol_x']} 倍，這小時漲了 {p['rise']}%\n\n"
@@ -335,8 +336,13 @@ def scan(state, now):
 
 
 # ---- 統計 ----
+def actionable(p):
+    """你實際會做的單：白天的訊號，而且資金費率不是負數。"""
+    return not p.get("quiet") and not p.get("skip")
+
+
 def stats(state, key=MAIN):
-    rs = [p["res"][key] for p in state["positions"] if key in p["res"]]
+    rs = [p["res"][key] for p in state["positions"] if key in p["res"] and actionable(p)]
     n = len(rs)
     wins = sum(1 for r in rs if r["pct"] > 0)
     total = sum(r["pnl"] for r in rs)
@@ -344,12 +350,12 @@ def stats(state, key=MAIN):
 
 
 def open_main(state):
-    return [p for p in state["positions"] if MAIN not in p["res"]]
+    return [p for p in state["positions"] if MAIN not in p["res"] and actionable(p)]
 
 
 def summary_text(state):
     n, wins, total = stats(state)
-    head = (f"累計 {n} 筆，勝率 {wins / n * 100:.0f}%，總盈虧 {total:+.2f} USDT"
+    head = (f"你會做的單：累計 {n} 筆，勝率 {wins / n * 100:.0f}%，總盈虧 {total:+.2f} USDT"
             if n else "累計：還沒有平倉的模擬單")
     return head + f"，目前持有 {len(open_main(state))} 筆。"
 
@@ -359,6 +365,9 @@ def daily_text(state, now):
     night = [p for p in state["positions"] if p.get("quiet") and now - p["signal_time"] < 10 * H]
     if night:
         lines.append(f"\n昨晚 12 點到早上 9 點有 {len(night)} 個訊號，只做了模擬記錄（不用補做）。")
+    skipped = [p for p in state["positions"] if p.get("skip") and now - p["signal_time"] < 24 * H]
+    if skipped:
+        lines.append(f"過去 24 小時有 {len(skipped)} 個訊號因為資金費率是負數，自動跳過了。")
     op = open_main(state)
     if op:
         lines.append("\n持有中的模擬單（1 倍）：")
