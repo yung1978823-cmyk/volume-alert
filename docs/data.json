@@ -6,10 +6,11 @@
   "LYN": 1796000400000,
   "BTR": 1796011200000,
   "RE": 1796032800000,
-  "BEAMX": 1796043600000
+  "BEAMX": 1796043600000,
+  "AGT": 1796090400000
  },
  "last_error": null,
- "last_run": 1796090503077,
+ "last_run": 1796094105398,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -363,6 +364,23 @@
    "last_time": 1796061599999,
    "funding_pct": 0.005,
    "float_pct": -1.26
+  },
+  {
+   "symbol": "AGT",
+   "name": "AGT/USDT",
+   "pair": "AGT_USDT_PERP",
+   "source": "pionex",
+   "signal_time": 1796090400000,
+   "entry_time": 1796094000000,
+   "entry": 0.01511,
+   "stop": 0.018132,
+   "vol_x": 10.2,
+   "rise": 7.09,
+   "pionex": "yes",
+   "res": {},
+   "quiet": false,
+   "funding_at_signal": null,
+   "skip": "small"
   }
  ],
  "last_daily": "2026-12-01"
