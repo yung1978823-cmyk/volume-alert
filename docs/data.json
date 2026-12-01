@@ -10,7 +10,7 @@
   "AGT": 1796090400000
  },
  "last_error": null,
- "last_run": 1796126503612,
+ "last_run": 1796130104233,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -236,7 +236,8 @@
    "last_time": 1796061599999,
    "float_pct": -48.08,
    "funding_pct": -15.486,
-   "done": true
+   "done": true,
+   "reminded": true
   },
   {
    "symbol": "LYN",
