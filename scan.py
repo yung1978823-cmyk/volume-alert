@@ -88,14 +88,17 @@ def tg(method, **params):
 
 
 def send(state, text, html=False):
+    """發 Telegram 通知。安靜時段或沒有 chat_id 時不發，回傳 False。"""
     if quiet_now():
         print("（安靜時段，不發通知）", text.splitlines()[0])
-        return
-    if state.get("chat_id"):
-        if html:
-            tg("sendMessage", chat_id=state["chat_id"], text=text, parse_mode="HTML")
-        else:
-            tg("sendMessage", chat_id=state["chat_id"], text=text)
+        return False
+    if not state.get("chat_id"):
+        return False
+    if html:
+        tg("sendMessage", chat_id=state["chat_id"], text=text, parse_mode="HTML")
+    else:
+        tg("sendMessage", chat_id=state["chat_id"], text=text)
+    return True
 
 
 def esc(x):
@@ -352,6 +355,45 @@ def scan(state, now):
         ), html=True)
 
 
+def remind_close(state, now):
+    """你會做的單到了平倉時間，用 Telegram 提醒。安靜時段到期的，早上 9 點後再提醒。"""
+    for p in state["positions"]:
+        if not actionable(p) or p.get("reminded"):
+            continue
+        due = p["entry_time"] + MAIN_HOLD * H
+        if now < due:
+            continue
+        if now - due > 24 * H:          # 太舊的就不提了
+            p["reminded"] = True
+            continue
+        r = p["res"].get(MAIN)
+        if r and r["reason"] == "止損":
+            extra = "模擬單已經碰到止損，請確認你的倉位是否也已經止損。"
+        else:
+            extra = "請打開派網，把這個幣的空單平倉（不管賺或虧）。"
+        entry_txt = f"{p['entry']:g}"
+        if r:
+            pct = r["pct"]
+            px_txt = f"出場價 {r['exit']:g}"
+        else:
+            pct = p.get("float_pct")
+            px_txt = f"現價 {p['last_price']:g}" if p.get("last_price") else ""
+        pnl_line = ""
+        if pct is not None:
+            icon = "🟢 賺" if pct > 0 else "🔴 虧"
+            pnl_line = (f"{icon} {pct:+.2f}%（{px_txt}，已扣手續費和資金費）\n"
+                        f"以 1 倍、每筆 10 USDT 計：約 {pct / 10:+.2f} USDT；15 USDT 計：約 {pct * 0.15:+.2f} USDT\n")
+        ok = send(state, (
+            f"⏰ 該平倉了：{code(name(p))}\n"
+            f"已滿 {MAIN_HOLD} 小時（{myt(p['entry_time'])} 進場，參考進場價 {code(entry_txt)}）\n"
+            f"{pnl_line}"
+            f"※ 這是用參考進場價計算的，你的實際盈虧以派網為準。\n\n"
+            f"{extra}"
+        ), html=True)
+        if ok:
+            p["reminded"] = True
+
+
 # ---- 統計 ----
 def actionable(p):
     """你實際會做的單：白天的訊號，而且資金費率不是負數。"""
@@ -445,6 +487,12 @@ def main():
     try:
         scan(state, now)
         manage(state, now)
+        if not state.get("remind_init"):
+            for p in state["positions"]:
+                if p["entry_time"] + MAIN_HOLD * H <= now:
+                    p["reminded"] = True
+            state["remind_init"] = True
+        remind_close(state, now)
         state["last_error"] = None
     except Exception as e:  # noqa: BLE001
         print("錯誤：", e)
