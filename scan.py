@@ -341,7 +341,10 @@ def scan(state, now):
             continue
         star = f"⭐ 重點單（放量 {STAR_X} 倍以上）\n" if p["vol_x"] >= STAR_X else ""
         entry_txt, stop_txt = f"{c:g}", f"{p['stop']:g}"
-        fr_line = f"資金費率：{last_fr * 100:+.3f}%（正數，做空可以收錢）\n" if last_fr is not None else ""
+        if last_fr is not None:
+            fr_line = f"資金費率：{last_fr * 100:+.3f}%（正數，做空可以收錢）\n"
+        else:
+            fr_line = "⚠️ 查不到資金費率（可能是新合約）。下單前請在派網確認，負數就不要做。\n"
         send(state, (
             f"{esc(star)}🔔 放量訊號：{code(base)}（派網 USDT 永續）\n"
             f"成交量是平常的 {p['vol_x']} 倍，這小時漲了 {p['rise']}%\n\n"
