@@ -252,6 +252,9 @@ def manage(state, now):
         except Exception as e:  # noqa: BLE001
             print(name(p), e)
             state["manage_log"].append(f"{name(p)}: {e}")
+            if "symbol error" in str(e):      # 合約已經下架：停止追蹤
+                p["done"] = True
+                p["delisted"] = True
             continue
         ks = [k for k in ks if k["t"] >= p["entry_time"]]
         state["manage_log"].append(f"{name(p)}: {len(ks)} 根")
