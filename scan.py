@@ -285,23 +285,39 @@ def manage(state, now):
             p["done"] = True
 
 
-def fetch_all(pairs, now):
-    """同時抓多個合約的 K 線，讓通知更快發出。"""
+def fetch_all(pairs, now, state=None):
+    """抓所有合約的 K 線：先同時抓，失敗的再慢慢逐個重抓，確保不漏掉訊號。"""
     from concurrent.futures import ThreadPoolExecutor
 
     def one(pair):
         try:
             return pair, klines(pair, now, limit=30)
         except Exception as e:  # noqa: BLE001
-            print(pair, e)
-            return pair, None
+            return pair, e
 
     with ThreadPoolExecutor(max_workers=3) as ex:
-        return list(ex.map(one, pairs))
+        res = list(ex.map(one, pairs))
+    failed = [p for p, k in res if isinstance(k, Exception)]
+    if failed:
+        print("第一輪抓不到：", len(failed), "個，等 10 秒後逐個重抓")
+        time.sleep(10)
+    good = {p: k for p, k in res if not isinstance(k, Exception)}
+    still = []
+    for p in failed:
+        try:
+            good[p] = klines(p, now, limit=30)
+        except Exception as e:  # noqa: BLE001
+            print(p, e)
+            still.append(p)
+        time.sleep(0.4)
+    if state is not None:
+        state["scan_failed"] = still
+        state["scan_total"] = len(pairs)
+    return [(p, good.get(p)) for p in pairs]
 
 
 def scan(state, now):
-    for pair, ks in fetch_all(universe(), now):
+    for pair, ks in fetch_all(universe(), now, state):
         base = pair.split("_")[0]
         if ks is None:
             continue
@@ -319,7 +335,8 @@ def scan(state, now):
             continue
         if state["last_signal"].get(base) == last["t"]:
             continue
-        if any(p["symbol"] == base and MAIN not in p["res"] for p in state["positions"]):
+        # 同一個幣如果已經有一張「你會做的單」還沒平倉，就不重複開；只做模擬的單不會擋住新訊號
+        if any(p["symbol"] == base and MAIN not in p["res"] and actionable(p) for p in state["positions"]):
             continue
         state["last_signal"][base] = last["t"]
         entry_time = last["ct"] + 1
