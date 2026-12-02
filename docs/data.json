@@ -10,7 +10,7 @@
   "AGT": 1796090400000
  },
  "last_error": null,
- "last_run": 1796169701969,
+ "last_run": 1796173300057,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -276,7 +276,8 @@
    "last_price": 0.04182,
    "last_time": 1796061599999,
    "funding_pct": 0.073,
-   "float_pct": 0.54
+   "float_pct": 0.54,
+   "reminded": true
   },
   {
    "symbol": "RE",
@@ -387,6 +388,6 @@
    "skip": "small"
   }
  ],
- "last_daily": "2026-12-01",
+ "last_daily": "2026-12-02",
  "remind_init": true
 }
