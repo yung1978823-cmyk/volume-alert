@@ -341,6 +341,10 @@ def scan(state, now):
             p["skip"] = "small"             # 放量未到 20 倍：只做模擬記錄，不發通知
             print("跳過（放量未到 20 倍）", base, p["vol_x"])
             continue
+        if last_fr is None:
+            p["skip"] = "no_funding"        # 查不到資金費率（多數是新合約）：不確定，直接跳過
+            print("跳過（查不到資金費率）", base)
+            continue
         if last_fr is not None and last_fr < 0:
             p["skip"] = "funding"           # 資金費率是負數：做空要付錢，回測顯示不划算，直接跳過
             print("跳過（資金費率負數）", base, last_fr)
