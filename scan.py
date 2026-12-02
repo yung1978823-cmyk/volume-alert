@@ -69,7 +69,7 @@ def pionex(path, **params):
             last = j.get("message") or j.get("code")
         except Exception as e:  # noqa: BLE001
             last = e
-        time.sleep(1 + i)
+        time.sleep(3 * (i + 1))
     raise RuntimeError(f"派網資料讀取失敗：{last}")
 
 
@@ -241,6 +241,7 @@ def calc(p, ks, rates=()):
 
 
 def manage(state, now):
+    state["manage_log"] = []
     for p in state["positions"]:
         if p.get("done"):
             continue
@@ -250,8 +251,10 @@ def manage(state, now):
             ks = klines(p["pair"], now, limit=need + 5, end=end)
         except Exception as e:  # noqa: BLE001
             print(name(p), e)
+            state["manage_log"].append(f"{name(p)}: {e}")
             continue
         ks = [k for k in ks if k["t"] >= p["entry_time"]]
+        state["manage_log"].append(f"{name(p)}: {len(ks)} 根")
         try:
             rates = funding_rates(p["pair"])
         except Exception as e:  # noqa: BLE001
@@ -290,7 +293,7 @@ def fetch_all(pairs, now):
             print(pair, e)
             return pair, None
 
-    with ThreadPoolExecutor(max_workers=5) as ex:
+    with ThreadPoolExecutor(max_workers=3) as ex:
         return list(ex.map(one, pairs))
 
 
@@ -488,8 +491,8 @@ def main():
     now = int(time.time() * 1000)
     find_chat(state)
     try:
-        scan(state, now)
         manage(state, now)
+        scan(state, now)
         if not state.get("remind_init"):
             for p in state["positions"]:
                 if p["entry_time"] + MAIN_HOLD * H <= now:
