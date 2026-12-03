@@ -13,7 +13,7 @@
   "RATS": 1796259600000
  },
  "last_error": null,
- "last_run": 1796266901110,
+ "last_run": 1796270504170,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -31,7 +31,8 @@
    48
   ],
   "main": "1x_36h",
-  "main_hold": 36
+  "main_hold": 36,
+  "scan_minute": 55
  },
  "chat_id": 7784799636,
  "positions": [
@@ -628,10 +629,10 @@
    "res": {},
    "quiet": false,
    "funding_at_signal": null,
-   "last_price": 0.0692,
-   "last_time": 1796266799999,
-   "funding_pct": -3.214,
-   "float_pct": 10.14
+   "last_price": 0.069,
+   "last_time": 1796270399999,
+   "funding_pct": -3.406,
+   "float_pct": 10.19
   },
   {
    "symbol": "BREV",
@@ -648,10 +649,10 @@
    "res": {},
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.0576,
-   "last_time": 1796266799999,
-   "funding_pct": 0,
-   "float_pct": 2.39
+   "last_price": 0.0559,
+   "last_time": 1796270399999,
+   "funding_pct": -0.24,
+   "float_pct": 5.02
   },
   {
    "symbol": "RATS",
@@ -669,21 +670,21 @@
    "quiet": false,
    "funding_at_signal": 0.000449474,
    "skip": "small",
-   "last_price": 1.342e-05,
-   "last_time": 1796266799999,
-   "funding_pct": 0,
-   "float_pct": -3.06
+   "last_price": 1.382e-05,
+   "last_time": 1796270399999,
+   "funding_pct": 0.075,
+   "float_pct": -6.06
   }
  ],
  "last_daily": "2026-12-02",
  "remind_init": true,
  "manage_log": [
   "ROBO/USDT: 派網資料讀取失敗：symbol error",
-  "BARD/USDT: 21 根",
-  "BREV/USDT: 1 根",
-  "RATS/USDT: 1 根"
+  "BARD/USDT: 22 根",
+  "BREV/USDT: 2 根",
+  "RATS/USDT: 2 根"
  ],
  "scan_failed": [],
  "scan_total": 356,
- "scan_seconds": 139
+ "scan_seconds": 150
 }
