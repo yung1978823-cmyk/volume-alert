@@ -44,6 +44,8 @@ DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "data.js
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 H = 3600 * 1000
 HOLD_NAME = {24: "24小時", 36: "36小時", 48: "48小時", 168: "7天"}
+SCAN_MIN_FRAC = 0.75   # 這小時已經過了 45 分鐘以上，才用「這小時到目前為止」來判斷
+REMIND_EARLY = 15 * 60 * 1000   # 平倉提醒提早最多 15 分鐘發出
 QUIET = range(0, 9)    # 馬來西亞時間半夜 12 點到早上 9 點不發通知（只做模擬記錄）
 
 
@@ -171,9 +173,11 @@ def universe():
     return out
 
 
-def klines(pair, now, limit=500, end=None, tries=3):
-    """派網 1 小時 K 線（只要已收盤的），由舊到新。
+def klines(pair, now, limit=500, end=None, tries=3, partial=False):
+    """派網 1 小時 K 線，由舊到新。預設只要已收盤的；partial=True 時連「這小時還沒收盤的」也要
+    （標記 "open": True，"at": 抓取時間）。
     每根：{"t": 開盤時間, "ct": 收盤時間, "o","h","l","c", "qv": 成交額 USDT}"""
+    fetched = int(time.time() * 1000)
     params = {"symbol": pair, "interval": "60M", "limit": limit}
     if end:
         params["endTime"] = end
@@ -181,11 +185,15 @@ def klines(pair, now, limit=500, end=None, tries=3):
     out = []
     for k in rows:
         t = int(k["time"])
-        if t + H > now:
+        is_open = t + H > now
+        if is_open and not (partial and t <= fetched):
             continue
         c = float(k["close"])
-        out.append({"t": t, "ct": t + H - 1, "o": float(k["open"]), "h": float(k["high"]),
-                    "l": float(k["low"]), "c": c, "qv": float(k["volume"]) * c})
+        row = {"t": t, "ct": t + H - 1, "o": float(k["open"]), "h": float(k["high"]),
+               "l": float(k["low"]), "c": c, "qv": float(k["volume"]) * c}
+        if is_open:
+            row["open"], row["at"] = True, fetched
+        out.append(row)
     out.sort(key=lambda k: k["t"])
     return out
 
@@ -296,7 +304,7 @@ def fetch_all(pairs, now, state=None):
             failed.append(p)
             continue
         try:
-            good[p] = klines(p, now, limit=30, tries=1)
+            good[p] = klines(p, now, limit=30, tries=1, partial=True)
             streak = 0
         except Exception as e:  # noqa: BLE001
             failed.append(p)
@@ -316,7 +324,7 @@ def fetch_all(pairs, now, state=None):
                 still.append(p)
                 continue
             try:
-                good[p] = klines(p, now, limit=30, tries=1)
+                good[p] = klines(p, now, limit=30, tries=1, partial=True)
             except Exception as e:  # noqa: BLE001
                 print(p, e)
                 still.append(p)
@@ -331,16 +339,29 @@ def fetch_all(pairs, now, state=None):
 
 
 def scan(state, now):
+    done_hour = state.get("scanned_hour", 0)   # 已經在 55 分檢查過的小時：備用排程不再用收盤 K 線重複判斷
     for pair, ks in fetch_all(universe(), now, state):
         base = pair.split("_")[0]
         if ks is None:
+            continue
+        # 每小時 55 分掃描：看「這小時到目前為止」的成交量（約 55 分鐘），跟前 24 小時平均比較
+        # （按已經過的時間比例換算）。如果不是在 55 分左右執行（例如備用排程），就看上一根已收盤的 K 線。
+        frac = 1.0
+        if ks and ks[-1].get("open"):
+            cur = ks[-1]
+            frac = (cur["at"] - cur["t"]) / H
+            if frac < SCAN_MIN_FRAC:
+                ks, frac = ks[:-1], 1.0
+            else:
+                state["scanned_hour"] = max(state.get("scanned_hour", 0), cur["t"])
+        if frac == 1.0 and ks and ks[-1]["t"] <= done_hour:
             continue
         if len(ks) < 25:
             continue
         last = ks[-1]
         if now - last["ct"] > 2 * H:          # 太久沒有新 K 線（可能停止交易）
             continue
-        avg = sum(k["qv"] for k in ks[-25:-1]) / 24
+        avg = sum(k["qv"] for k in ks[-25:-1]) / 24 * frac
         vol, o, c = last["qv"], last["o"], last["c"]
         if avg <= 0 or o <= 0:
             continue
@@ -353,7 +374,7 @@ def scan(state, now):
         if any(p["symbol"] == base and MAIN not in p["res"] and actionable(p) for p in state["positions"]):
             continue
         state["last_signal"][base] = last["t"]
-        entry_time = last["ct"] + 1
+        entry_time = last["ct"] + 1          # 模擬：用 55 分的價格進場，從下一個整點開始計 36 小時
         p = {
             "symbol": base, "name": f"{base}/USDT", "pair": pair, "source": "pionex",
             "signal_time": last["t"], "entry_time": entry_time, "entry": c,
@@ -405,7 +426,7 @@ def remind_close(state, now):
         if not actionable(p) or p.get("reminded"):
             continue
         due = p["entry_time"] + MAIN_HOLD * H
-        if now < due:
+        if now < due - REMIND_EARLY:     # 每小時 55 分執行，所以提早幾分鐘提醒
             continue
         if now - due > 24 * H:          # 太舊的就不提了
             p["reminded"] = True
@@ -429,7 +450,7 @@ def remind_close(state, now):
                         f"以 1 倍、每筆 10 USDT 計：約 {pct / 10:+.2f} USDT；15 USDT 計：約 {pct * 0.15:+.2f} USDT\n")
         ok = send(state, (
             f"⏰ 該平倉了：{code(name(p))}\n"
-            f"已滿 {MAIN_HOLD} 小時（{myt(p['entry_time'])} 進場，參考進場價 {code(entry_txt)}）\n"
+            f"平倉時間：{myt(due)}（{myt(p['entry_time'])} 開始計，滿 {MAIN_HOLD} 小時；參考進場價 {code(entry_txt)}）\n"
             f"{pnl_line}"
             f"※ 這是用參考進場價計算的，你的實際盈虧以派網為準。\n\n"
             f"{extra}"
@@ -550,7 +571,8 @@ def main():
     state["last_run"] = now
     state["rules"] = {"vol_x": VOL_X, "rise_pct": RISE * 100, "stop_pct": STOP * 100,
                       "fee_pct": FEE * 100, "notional": NOTIONAL, "source": "pionex",
-                      "leverages": LEVERAGES, "holds": HOLDS, "main": MAIN, "main_hold": MAIN_HOLD}
+                      "leverages": LEVERAGES, "holds": HOLDS, "main": MAIN, "main_hold": MAIN_HOLD,
+                      "scan_minute": 55}
     save(state)
 
 
