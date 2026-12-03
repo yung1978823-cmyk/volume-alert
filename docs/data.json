@@ -21,7 +21,7 @@
   "AIN": 1796313600000
  },
  "last_error": null,
- "last_run": 1796331253439,
+ "last_run": 1796334851095,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -670,10 +670,10 @@
    },
    "quiet": false,
    "funding_at_signal": null,
-   "last_price": 0.0666,
-   "last_time": 1796327999999,
+   "last_price": 0.068,
+   "last_time": 1796331599999,
    "funding_pct": -3.728,
-   "float_pct": 12.87
+   "float_pct": 11.12
   },
   {
    "symbol": "BREV",
@@ -690,10 +690,10 @@
    "res": {},
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.0508,
-   "last_time": 1796327999999,
+   "last_price": 0.0519,
+   "last_time": 1796331599999,
    "funding_pct": -0.326,
-   "float_pct": 13.57
+   "float_pct": 11.71
   },
   {
    "symbol": "RATS",
@@ -711,10 +711,10 @@
    "quiet": false,
    "funding_at_signal": 0.000449474,
    "skip": "small",
-   "last_price": 1.058e-05,
-   "last_time": 1796327999999,
+   "last_price": 1.078e-05,
+   "last_time": 1796331599999,
    "funding_pct": 0.174,
-   "float_pct": 18.89
+   "float_pct": 17.36
   },
   {
    "symbol": "MAGMA",
@@ -732,10 +732,10 @@
    "quiet": false,
    "funding_at_signal": 5e-05,
    "skip": "small",
-   "last_price": 0.2296,
-   "last_time": 1796327999999,
+   "last_price": 0.23945,
+   "last_time": 1796331599999,
    "funding_pct": 0.271,
-   "float_pct": 18.44
+   "float_pct": 14.94
   },
   {
    "symbol": "ALGO",
@@ -823,10 +823,10 @@
    "res": {},
    "quiet": false,
    "funding_at_signal": 0.0001,
-   "last_price": 0.0996,
-   "last_time": 1796327999999,
+   "last_price": 0.0991,
+   "last_time": 1796331599999,
    "funding_pct": -0.064,
-   "float_pct": -4.51
+   "float_pct": -3.98
   },
   {
    "symbol": "CKB",
@@ -985,10 +985,10 @@
    "quiet": false,
    "funding_at_signal": -4.5432e-06,
    "skip": "small",
-   "last_price": 0.000888,
-   "last_time": 1796327999999,
+   "last_price": 0.000896,
+   "last_time": 1796331599999,
    "funding_pct": -0.971,
-   "float_pct": 9.0
+   "float_pct": 8.19
   },
   {
    "symbol": "FHE",
@@ -1006,10 +1006,10 @@
    "quiet": false,
    "funding_at_signal": 5e-05,
    "skip": "small",
-   "last_price": 0.02172,
-   "last_time": 1796327999999,
+   "last_price": 0.0216,
+   "last_time": 1796331599999,
    "funding_pct": 0.072,
-   "float_pct": -4.9
+   "float_pct": -4.32
   },
   {
    "symbol": "ZEC",
@@ -1027,10 +1027,10 @@
    "quiet": false,
    "funding_at_signal": 0.0001,
    "skip": "small",
-   "last_price": 902.94,
-   "last_time": 1796327999999,
+   "last_price": 928.65,
+   "last_time": 1796331599999,
    "funding_pct": 0.002,
-   "float_pct": -3.59
+   "float_pct": -6.53
   },
   {
    "symbol": "US",
@@ -1047,10 +1047,10 @@
    "res": {},
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.00312,
-   "last_time": 1796327999999,
+   "last_price": 0.00317,
+   "last_time": 1796331599999,
    "funding_pct": 0.039,
-   "float_pct": 5.34
+   "float_pct": 3.83
   },
   {
    "symbol": "AIN",
@@ -1068,30 +1068,30 @@
    "quiet": true,
    "funding_at_signal": 5e-05,
    "skip": "small",
-   "last_price": 0.07931,
-   "last_time": 1796327999999,
+   "last_price": 0.07735,
+   "last_time": 1796331599999,
    "funding_pct": 0.005,
-   "float_pct": -3.67
+   "float_pct": -1.11
   }
  ],
  "last_daily": "2026-12-02",
  "remind_init": true,
  "manage_log": [
   "ROBO/USDT: 派網資料讀取失敗：symbol error",
-  "BARD/USDT: 38 根",
-  "BREV/USDT: 18 根",
-  "RATS/USDT: 18 根",
-  "MAGMA/USDT: 13 根",
-  "ALGO/USDT: 11 根",
-  "CKB/USDT: 6 根",
-  "FHE/USDT: 5 根",
-  "ZEC/USDT: 5 根",
-  "US/USDT: 4 根",
-  "AIN/USDT: 3 根"
+  "BARD/USDT: 39 根",
+  "BREV/USDT: 19 根",
+  "RATS/USDT: 19 根",
+  "MAGMA/USDT: 14 根",
+  "ALGO/USDT: 12 根",
+  "CKB/USDT: 7 根",
+  "FHE/USDT: 6 根",
+  "ZEC/USDT: 6 根",
+  "US/USDT: 5 根",
+  "AIN/USDT: 4 根"
  ],
  "scan_failed": [],
  "scan_total": 356,
- "scan_seconds": 151,
- "scanned_hour": 1796328000000,
+ "scan_seconds": 131,
+ "scanned_hour": 1796331600000,
  "scan_last_error": "派網資料讀取失敗：<urlopen error _ssl.c:994: The handshake operation timed out>"
 }
