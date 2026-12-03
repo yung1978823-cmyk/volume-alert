@@ -51,17 +51,17 @@ def quiet_now():
     return time.gmtime(time.time() + 8 * 3600).tm_hour in QUIET
 
 
-def http_json(url, timeout=20):
+def http_json(url, timeout=8):
     req = urllib.request.Request(url, headers={"User-Agent": "volume-alert"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.load(r)
 
 
-def pionex(path, **params):
-    """呼叫派網公開 API，失敗會重試 3 次。"""
+def pionex(path, tries=3, **params):
+    """呼叫派網公開 API，失敗會重試（預設 3 次）。"""
     url = PIONEX_API + path + ("?" + urllib.parse.urlencode(params) if params else "")
     last = None
-    for i in range(3):
+    for i in range(tries):
         try:
             j = http_json(url)
             if j.get("result"):
@@ -69,7 +69,8 @@ def pionex(path, **params):
             last = j.get("message") or j.get("code")
         except Exception as e:  # noqa: BLE001
             last = e
-        time.sleep(3 * (i + 1))
+        if i < tries - 1:
+            time.sleep(3 * (i + 1))
     raise RuntimeError(f"派網資料讀取失敗：{last}")
 
 
@@ -170,13 +171,13 @@ def universe():
     return out
 
 
-def klines(pair, now, limit=500, end=None):
+def klines(pair, now, limit=500, end=None, tries=3):
     """派網 1 小時 K 線（只要已收盤的），由舊到新。
     每根：{"t": 開盤時間, "ct": 收盤時間, "o","h","l","c", "qv": 成交額 USDT}"""
     params = {"symbol": pair, "interval": "60M", "limit": limit}
     if end:
         params["endTime"] = end
-    rows = pionex("/market/klines", **params).get("klines") or []
+    rows = pionex("/market/klines", tries=tries, **params).get("klines") or []
     out = []
     for k in rows:
         t = int(k["time"])
@@ -286,33 +287,46 @@ def manage(state, now):
 
 
 def fetch_all(pairs, now, state=None):
-    """抓所有合約的 K 線：先同時抓，失敗的再慢慢逐個重抓，確保不漏掉訊號。"""
-    from concurrent.futures import ThreadPoolExecutor
-
-    def one(pair):
+    """逐個抓 K 線，每個之間稍微停一下，避免被派網限制。
+    連續失敗太多次就先休息 20 秒；最後再補抓一次失敗的。"""
+    good, failed, streak = {}, [], 0
+    start = time.time()
+    for p in pairs:
+        if time.time() - start > 15 * 60:        # 最多掃 15 分鐘，避免拖到下一輪
+            failed.append(p)
+            continue
         try:
-            return pair, klines(pair, now, limit=30)
+            good[p] = klines(p, now, limit=30, tries=1)
+            streak = 0
         except Exception as e:  # noqa: BLE001
-            return pair, e
-
-    with ThreadPoolExecutor(max_workers=3) as ex:
-        res = list(ex.map(one, pairs))
-    failed = [p for p, k in res if isinstance(k, Exception)]
-    if failed:
-        print("第一輪抓不到：", len(failed), "個，等 10 秒後逐個重抓")
-        time.sleep(10)
-    good = {p: k for p, k in res if not isinstance(k, Exception)}
+            failed.append(p)
+            if state is not None:
+                state["scan_last_error"] = str(e)[:200]
+            streak += 1
+            if streak >= 5:
+                print("連續失敗，休息 20 秒：", e)
+                time.sleep(20)
+                streak = 0
+        time.sleep(0.25)
     still = []
-    for p in failed:
-        try:
-            good[p] = klines(p, now, limit=30)
-        except Exception as e:  # noqa: BLE001
-            print(p, e)
-            still.append(p)
-        time.sleep(0.4)
+    if failed and time.time() - start < 15 * 60:
+        time.sleep(10)
+        for p in failed:
+            if time.time() - start > 20 * 60:
+                still.append(p)
+                continue
+            try:
+                good[p] = klines(p, now, limit=30, tries=1)
+            except Exception as e:  # noqa: BLE001
+                print(p, e)
+                still.append(p)
+            time.sleep(0.5)
+    else:
+        still = list(failed)
     if state is not None:
         state["scan_failed"] = still
         state["scan_total"] = len(pairs)
+        state["scan_seconds"] = int(time.time() - now / 1000)
     return [(p, good.get(p)) for p in pairs]
 
 
