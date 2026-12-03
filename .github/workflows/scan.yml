@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [restart.txt]          # 改這個檔案就能重新啟動每小時的循環
 
 permissions:
   contents: write
@@ -16,7 +19,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,7 +37,7 @@ jobs:
           git diff --cached --quiet || (git commit -m "update data" && git pull --rebase && git push)
       # 備用：等到下一個整點過 5 分鐘，再自己啟動下一次（以防 GitHub 的定時排程延遲或沒有執行）
       - name: Schedule next run
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
