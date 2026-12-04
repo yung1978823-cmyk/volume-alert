@@ -21,7 +21,7 @@
   "AIN": 1796313600000
  },
  "last_error": null,
- "last_run": 1796345657341,
+ "last_run": 1796349252459,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -670,10 +670,11 @@
    },
    "quiet": false,
    "funding_at_signal": null,
-   "last_price": 0.0675,
-   "last_time": 1796342399999,
+   "last_price": 0.0677,
+   "last_time": 1796345999999,
    "funding_pct": -3.781,
-   "float_pct": 11.69
+   "float_pct": 11.44,
+   "reminded": true
   },
   {
    "symbol": "BREV",
@@ -690,10 +691,10 @@
    "res": {},
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.0522,
-   "last_time": 1796342399999,
+   "last_price": 0.0535,
+   "last_time": 1796345999999,
    "funding_pct": -0.326,
-   "float_pct": 11.2
+   "float_pct": 9.0
   },
   {
    "symbol": "RATS",
@@ -711,10 +712,10 @@
    "quiet": false,
    "funding_at_signal": 0.000449474,
    "skip": "small",
-   "last_price": 1.102e-05,
-   "last_time": 1796342399999,
+   "last_price": 1.088e-05,
+   "last_time": 1796345999999,
    "funding_pct": 0.219,
-   "float_pct": 15.56
+   "float_pct": 16.63
   },
   {
    "symbol": "MAGMA",
@@ -732,10 +733,10 @@
    "quiet": false,
    "funding_at_signal": 5e-05,
    "skip": "small",
-   "last_price": 0.23434,
-   "last_time": 1796342399999,
+   "last_price": 0.23222,
+   "last_time": 1796345999999,
    "funding_pct": 0.244,
-   "float_pct": 16.73
+   "float_pct": 17.48
   },
   {
    "symbol": "ALGO",
@@ -823,10 +824,10 @@
    "res": {},
    "quiet": false,
    "funding_at_signal": 0.0001,
-   "last_price": 0.0939,
-   "last_time": 1796342399999,
+   "last_price": 0.0966,
+   "last_time": 1796345999999,
    "funding_pct": -0.068,
-   "float_pct": 1.46
+   "float_pct": -1.37
   },
   {
    "symbol": "CKB",
@@ -985,10 +986,10 @@
    "quiet": false,
    "funding_at_signal": -4.5432e-06,
    "skip": "small",
-   "last_price": 0.000904,
-   "last_time": 1796342399999,
+   "last_price": 0.000891,
+   "last_time": 1796345999999,
    "funding_pct": -1.371,
-   "float_pct": 6.98
+   "float_pct": 8.3
   },
   {
    "symbol": "FHE",
@@ -1006,10 +1007,10 @@
    "quiet": false,
    "funding_at_signal": 5e-05,
    "skip": "small",
-   "last_price": 0.02154,
-   "last_time": 1796342399999,
+   "last_price": 0.02017,
+   "last_time": 1796345999999,
    "funding_pct": 0.103,
-   "float_pct": -4.0
+   "float_pct": 2.61
   },
   {
    "symbol": "ZEC",
@@ -1027,10 +1028,10 @@
    "quiet": false,
    "funding_at_signal": 0.0001,
    "skip": "small",
-   "last_price": 943.94,
-   "last_time": 1796342399999,
+   "last_price": 947.16,
+   "last_time": 1796345999999,
    "funding_pct": 0.004,
-   "float_pct": -8.28
+   "float_pct": -8.65
   },
   {
    "symbol": "US",
@@ -1047,10 +1048,10 @@
    "res": {},
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.00319,
-   "last_time": 1796342399999,
+   "last_price": 0.00314,
+   "last_time": 1796345999999,
    "funding_pct": -0.076,
-   "float_pct": 3.11
+   "float_pct": 4.62
   },
   {
    "symbol": "AIN",
@@ -1068,30 +1069,30 @@
    "quiet": true,
    "funding_at_signal": 5e-05,
    "skip": "small",
-   "last_price": 0.07869,
-   "last_time": 1796342399999,
+   "last_price": 0.07929,
+   "last_time": 1796345999999,
    "funding_pct": 0.018,
-   "float_pct": -2.85
+   "float_pct": -3.63
   }
  ],
- "last_daily": "2026-12-02",
+ "last_daily": "2026-12-04",
  "remind_init": true,
  "manage_log": [
   "ROBO/USDT: 派網資料讀取失敗：symbol error",
-  "BARD/USDT: 42 根",
-  "BREV/USDT: 22 根",
-  "RATS/USDT: 22 根",
-  "MAGMA/USDT: 17 根",
-  "ALGO/USDT: 15 根",
-  "CKB/USDT: 10 根",
-  "FHE/USDT: 9 根",
-  "ZEC/USDT: 9 根",
-  "US/USDT: 8 根",
-  "AIN/USDT: 7 根"
+  "BARD/USDT: 43 根",
+  "BREV/USDT: 23 根",
+  "RATS/USDT: 23 根",
+  "MAGMA/USDT: 18 根",
+  "ALGO/USDT: 16 根",
+  "CKB/USDT: 11 根",
+  "FHE/USDT: 10 根",
+  "ZEC/USDT: 10 根",
+  "US/USDT: 9 根",
+  "AIN/USDT: 8 根"
  ],
  "scan_failed": [],
  "scan_total": 356,
- "scan_seconds": 146,
- "scanned_hour": 1796342400000,
+ "scan_seconds": 159,
+ "scanned_hour": 1796346000000,
  "scan_last_error": "派網資料讀取失敗：<urlopen error _ssl.c:994: The handshake operation timed out>"
 }
