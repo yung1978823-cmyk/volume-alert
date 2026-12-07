@@ -28,7 +28,7 @@
   "UAI": 1796436000000,
   "COMP": 1796432400000,
   "HANA": 1796439600000,
-  "COLLECT": 1796482800000,
+  "COLLECT": 1796623200000,
   "MERL": 1796482800000,
   "LINEA": 1796490000000,
   "POWER": 1796572800000,
@@ -42,7 +42,7 @@
   "XPIN": 1796619600000
  },
  "last_error": null,
- "last_run": 1796622851883,
+ "last_run": 1796626450526,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -2394,10 +2394,10 @@
    "quiet": false,
    "funding_at_signal": 5e-05,
    "skip": "small",
-   "last_price": 0.02778,
-   "last_time": 1796619599999,
+   "last_price": 0.02802,
+   "last_time": 1796623199999,
    "funding_pct": 0.045,
-   "float_pct": -7.61
+   "float_pct": -8.54
   },
   {
    "symbol": "MERL",
@@ -2447,10 +2447,10 @@
    },
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.02626,
-   "last_time": 1796619599999,
+   "last_price": 0.02656,
+   "last_time": 1796623199999,
    "funding_pct": 0.045,
-   "float_pct": -2.01,
+   "float_pct": -3.17,
    "reminded": true
   },
   {
@@ -2552,15 +2552,31 @@
      "exit_time": 1796579999999,
      "reason": "24小時到期",
      "funding": -0.024
+    },
+    "1x_36h": {
+     "pct": -10.23,
+     "pnl": -10.23,
+     "exit": 0.001674,
+     "exit_time": 1796623199999,
+     "reason": "36小時到期",
+     "funding": -0.019
+    },
+    "2x_36h": {
+     "pct": -20.46,
+     "pnl": -20.46,
+     "exit": 0.001674,
+     "exit_time": 1796623199999,
+     "reason": "36小時到期",
+     "funding": -0.037
     }
    },
    "quiet": true,
    "funding_at_signal": -5.44485e-05,
    "skip": "funding",
-   "last_price": 0.001645,
-   "last_time": 1796619599999,
+   "last_price": 0.001674,
+   "last_time": 1796623199999,
    "funding_pct": -0.019,
-   "float_pct": -8.32
+   "float_pct": -10.23
   },
   {
    "symbol": "POWER",
@@ -2664,10 +2680,10 @@
    },
    "quiet": true,
    "funding_at_signal": 0.0002712529,
-   "last_price": 0.1841,
-   "last_time": 1796619599999,
+   "last_price": 0.183,
+   "last_time": 1796623199999,
    "funding_pct": 0.239,
-   "float_pct": -6.39
+   "float_pct": -5.75
   },
   {
    "symbol": "POWER",
@@ -2771,10 +2787,10 @@
    },
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.07501,
-   "last_time": 1796619599999,
+   "last_price": 0.07512,
+   "last_time": 1796623199999,
    "funding_pct": 0.088,
-   "float_pct": -6.13
+   "float_pct": -6.28
   },
   {
    "symbol": "JELLYJELLY",
@@ -2879,10 +2895,10 @@
    "quiet": false,
    "funding_at_signal": 5e-05,
    "skip": "small",
-   "last_price": 0.0022,
-   "last_time": 1796619599999,
+   "last_price": 0.00219,
+   "last_time": 1796623199999,
    "funding_pct": 0.03,
-   "float_pct": -10.12
+   "float_pct": -9.62
   },
   {
    "symbol": "B",
@@ -2899,10 +2915,10 @@
    "res": {},
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.0855,
-   "last_time": 1796619599999,
+   "last_price": 0.0864,
+   "last_time": 1796623199999,
    "funding_pct": 0.075,
-   "float_pct": 7.39
+   "float_pct": 6.42
   },
   {
    "symbol": "BSV",
@@ -2920,10 +2936,10 @@
    "quiet": false,
    "funding_at_signal": 5e-05,
    "skip": "small",
-   "last_price": 13.48,
-   "last_time": 1796619599999,
+   "last_price": 13.55,
+   "last_time": 1796623199999,
    "funding_pct": -0.246,
-   "float_pct": -4.25
+   "float_pct": -4.79
   },
   {
    "symbol": "MET",
@@ -2940,10 +2956,10 @@
    "res": {},
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.1582,
-   "last_time": 1796619599999,
+   "last_price": 0.1583,
+   "last_time": 1796623199999,
    "funding_pct": -0.091,
-   "float_pct": 2.53
+   "float_pct": 2.46
   },
   {
    "symbol": "POWER",
@@ -3032,10 +3048,10 @@
    "quiet": true,
    "funding_at_signal": 0.0002137716,
    "skip": "small",
-   "last_price": 0.00656,
-   "last_time": 1796619599999,
-   "funding_pct": 0.257,
-   "float_pct": 14.91
+   "last_price": 0.00642,
+   "last_time": 1796623199999,
+   "funding_pct": 0.267,
+   "float_pct": 16.74
   },
   {
    "symbol": "POWER",
@@ -3124,10 +3140,10 @@
    "quiet": true,
    "funding_at_signal": -0.000948799,
    "skip": "funding",
-   "last_price": 0.05191,
-   "last_time": 1796619599999,
+   "last_price": 0.05064,
+   "last_time": 1796623199999,
    "funding_pct": -2.801,
-   "float_pct": -4.0
+   "float_pct": -1.53
   },
   {
    "symbol": "LYN",
@@ -3144,10 +3160,10 @@
    "res": {},
    "quiet": false,
    "funding_at_signal": 0.000756146,
-   "last_price": 0.01723,
-   "last_time": 1796619599999,
+   "last_price": 0.01676,
+   "last_time": 1796623199999,
    "funding_pct": 0,
-   "float_pct": -10.11
+   "float_pct": -7.11
   },
   {
    "symbol": "XPIN",
@@ -3165,28 +3181,46 @@
    "quiet": false,
    "funding_at_signal": 0.0001449506,
    "skip": "small"
+  },
+  {
+   "symbol": "COLLECT",
+   "name": "COLLECT/USDT",
+   "pair": "COLLECT_USDT_PERP",
+   "source": "pionex",
+   "signal_time": 1796623200000,
+   "entry_time": 1796626800000,
+   "entry": 0.02964,
+   "stop": 0.035568,
+   "vol_x": 12.2,
+   "rise": 5.78,
+   "pionex": "yes",
+   "res": {},
+   "quiet": false,
+   "funding_at_signal": 5e-05,
+   "skip": "small"
   }
  ],
  "last_daily": "2026-12-07",
  "remind_init": true,
  "manage_log": [
   "ROBO/USDT: 派網資料讀取失敗：symbol error",
-  "COLLECT/USDT: 37 根",
-  "MERL/USDT: 37 根",
-  "LINEA/USDT: 35 根",
-  "ARX/USDT: 33 根",
-  "AIN/USDT: 25 根",
-  "TRIA/USDT: 24 根",
-  "B/USDT: 22 根",
-  "BSV/USDT: 20 根",
-  "MET/USDT: 17 根",
-  "BULLA/USDT: 12 根",
-  "ERA/USDT: 10 根",
-  "LYN/USDT: 1 根"
+  "COLLECT/USDT: 38 根",
+  "MERL/USDT: 38 根",
+  "LINEA/USDT: 36 根",
+  "ARX/USDT: 34 根",
+  "AIN/USDT: 26 根",
+  "TRIA/USDT: 25 根",
+  "B/USDT: 23 根",
+  "BSV/USDT: 21 根",
+  "MET/USDT: 18 根",
+  "BULLA/USDT: 13 根",
+  "ERA/USDT: 11 根",
+  "LYN/USDT: 2 根",
+  "XPIN/USDT: 0 根"
  ],
  "scan_failed": [],
  "scan_total": 356,
- "scan_seconds": 125,
- "scanned_hour": 1796619600000,
+ "scan_seconds": 147,
+ "scanned_hour": 1796623200000,
  "scan_last_error": "派網資料讀取失敗：<urlopen error _ssl.c:994: The handshake operation timed out>"
 }
