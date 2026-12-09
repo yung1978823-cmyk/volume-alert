@@ -60,7 +60,7 @@
   "KAT": 1796788800000
  },
  "last_error": null,
- "last_run": 1796813657806,
+ "last_run": 1796817255066,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -4396,10 +4396,10 @@
    },
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.05782,
-   "last_time": 1796810399999,
+   "last_price": 0.05876,
+   "last_time": 1796813999999,
    "funding_pct": 0.13,
-   "float_pct": 2.41,
+   "float_pct": 0.82,
    "reminded": true
   },
   {
@@ -4451,10 +4451,10 @@
    "quiet": false,
    "funding_at_signal": 0.0006100639,
    "skip": "small",
-   "last_price": 0.012211,
-   "last_time": 1796810399999,
+   "last_price": 0.012317,
+   "last_time": 1796813999999,
    "funding_pct": 0.18,
-   "float_pct": 22.6
+   "float_pct": 21.93
   },
   {
    "symbol": "TRADOOR",
@@ -4504,10 +4504,10 @@
    },
    "quiet": true,
    "funding_at_signal": 5e-05,
-   "last_price": 0.6297,
-   "last_time": 1796810399999,
+   "last_price": 0.6287,
+   "last_time": 1796813999999,
    "funding_pct": 0.166,
-   "float_pct": -5.58
+   "float_pct": -5.42
   },
   {
    "symbol": "BLESS",
@@ -4558,10 +4558,10 @@
    "quiet": true,
    "funding_at_signal": 0.0005356901,
    "skip": "small",
-   "last_price": 0.017186,
-   "last_time": 1796810399999,
+   "last_price": 0.017335,
+   "last_time": 1796813999999,
    "funding_pct": 0.208,
-   "float_pct": 30.43
+   "float_pct": 29.83
   },
   {
    "symbol": "BLUAI",
@@ -4612,10 +4612,10 @@
    "quiet": true,
    "funding_at_signal": 0.0002681137,
    "skip": "small",
-   "last_price": 0.005535,
-   "last_time": 1796810399999,
+   "last_price": 0.005494,
+   "last_time": 1796813999999,
    "funding_pct": 0.459,
-   "float_pct": -3.15
+   "float_pct": -2.38
   },
   {
    "symbol": "PORTAL",
@@ -4791,10 +4791,10 @@
    },
    "quiet": false,
    "funding_at_signal": 0.0004402989,
-   "last_price": 0.0312,
-   "last_time": 1796810399999,
+   "last_price": 0.0316,
+   "last_time": 1796813999999,
    "funding_pct": 0.201,
-   "float_pct": -5.35
+   "float_pct": -6.71
   },
   {
    "symbol": "EDEN",
@@ -4899,10 +4899,10 @@
    "quiet": false,
    "funding_at_signal": -0.0004213888,
    "skip": "small",
-   "last_price": 0.0426,
-   "last_time": 1796810399999,
+   "last_price": 0.0418,
+   "last_time": 1796813999999,
    "funding_pct": -0.439,
-   "float_pct": 4.11
+   "float_pct": 5.9
   },
   {
    "symbol": "EDEN",
@@ -5007,10 +5007,10 @@
    },
    "quiet": false,
    "funding_at_signal": 2.05216e-05,
-   "last_price": 7.354,
-   "last_time": 1796810399999,
+   "last_price": 7.245,
+   "last_time": 1796813999999,
    "funding_pct": -6.796,
-   "float_pct": -2.74
+   "float_pct": -1.32
   },
   {
    "symbol": "STAR",
@@ -5044,10 +5044,10 @@
    },
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.03465,
-   "last_time": 1796810399999,
+   "last_price": 0.035,
+   "last_time": 1796813999999,
    "funding_pct": 0.079,
-   "float_pct": -7.68
+   "float_pct": -8.77
   },
   {
    "symbol": "ACT",
@@ -5082,10 +5082,10 @@
    "quiet": false,
    "funding_at_signal": 5e-05,
    "skip": "small",
-   "last_price": 0.0117,
-   "last_time": 1796810399999,
+   "last_price": 0.01169,
+   "last_time": 1796813999999,
    "funding_pct": 0.03,
-   "float_pct": 0.98
+   "float_pct": 1.06
   },
   {
    "symbol": "INIT",
@@ -5172,10 +5172,10 @@
    "res": {},
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.906,
-   "last_time": 1796810399999,
+   "last_price": 0.902,
+   "last_time": 1796813999999,
    "funding_pct": -0.013,
-   "float_pct": 12.55
+   "float_pct": 12.94
   },
   {
    "symbol": "INX",
@@ -5192,10 +5192,10 @@
    "res": {},
    "quiet": false,
    "funding_at_signal": 0.000185102,
-   "last_price": 0.00329,
-   "last_time": 1796810399999,
+   "last_price": 0.003327,
+   "last_time": 1796813999999,
    "funding_pct": 0.092,
-   "float_pct": 7.11
+   "float_pct": 6.06
   },
   {
    "symbol": "BAN",
@@ -5235,34 +5235,34 @@
    "quiet": false,
    "funding_at_signal": -0.0002946614,
    "skip": "funding",
-   "last_price": 0.002972,
-   "last_time": 1796810399999,
+   "last_price": 0.002857,
+   "last_time": 1796813999999,
    "funding_pct": -1.342,
-   "float_pct": -2.99
+   "float_pct": 0.93
   }
  ],
  "last_daily": "2026-12-09",
  "remind_init": true,
  "manage_log": [
   "ROBO/USDT: 派網資料讀取失敗：symbol error",
-  "BSB/USDT: 43 根",
-  "TRUTH/USDT: 42 根",
-  "TRADOOR/USDT: 41 根",
-  "BLESS/USDT: 39 根",
-  "BLUAI/USDT: 39 根",
-  "CLO/USDT: 31 根",
-  "APE/USDT: 28 根",
-  "NMR/USDT: 27 根",
-  "STAR/USDT: 27 根",
-  "ACT/USDT: 25 根",
-  "LPT/USDT: 22 根",
-  "INX/USDT: 21 根",
+  "BSB/USDT: 44 根",
+  "TRUTH/USDT: 43 根",
+  "TRADOOR/USDT: 42 根",
+  "BLESS/USDT: 40 根",
+  "BLUAI/USDT: 40 根",
+  "CLO/USDT: 32 根",
+  "APE/USDT: 29 根",
+  "NMR/USDT: 28 根",
+  "STAR/USDT: 28 根",
+  "ACT/USDT: 26 根",
+  "LPT/USDT: 23 根",
+  "INX/USDT: 22 根",
   "BAN/USDT: 派網資料讀取失敗：symbol error",
-  "KAT/USDT: 5 根"
+  "KAT/USDT: 6 根"
  ],
  "scan_failed": [],
  "scan_total": 344,
- "scan_seconds": 127,
- "scanned_hour": 1796810400000,
+ "scan_seconds": 132,
+ "scanned_hour": 1796814000000,
  "scan_last_error": "派網資料讀取失敗：The read operation timed out"
 }
