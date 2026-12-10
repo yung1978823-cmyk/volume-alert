@@ -68,7 +68,7 @@
   "API3": 1796893200000
  },
  "last_error": null,
- "last_run": 1796932451529,
+ "last_run": 1796936050489,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -5634,10 +5634,10 @@
    "quiet": false,
    "funding_at_signal": -0.0002946614,
    "skip": "funding",
-   "last_price": 0.002451,
-   "last_time": 1796929199999,
-   "funding_pct": -7.011,
-   "float_pct": 9.13
+   "last_price": 0.002442,
+   "last_time": 1796932799999,
+   "funding_pct": -7.047,
+   "float_pct": 9.4
   },
   {
    "symbol": "PONS",
@@ -5671,10 +5671,10 @@
    },
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.1102,
-   "last_time": 1796929199999,
-   "funding_pct": 0.035,
-   "float_pct": 18.26
+   "last_price": 0.1089,
+   "last_time": 1796932799999,
+   "funding_pct": 0.034,
+   "float_pct": 19.22
   },
   {
    "symbol": "ALLO",
@@ -5779,10 +5779,10 @@
    "quiet": false,
    "funding_at_signal": 1.35579e-05,
    "skip": "small",
-   "last_price": 0.01156,
-   "last_time": 1796929199999,
-   "funding_pct": 0.014,
-   "float_pct": 5.42
+   "last_price": 0.01153,
+   "last_time": 1796932799999,
+   "funding_pct": 0.007,
+   "float_pct": 5.66
   },
   {
    "symbol": "NIL",
@@ -5816,10 +5816,10 @@
    },
    "quiet": true,
    "funding_at_signal": 5e-05,
-   "last_price": 0.0376,
-   "last_time": 1796929199999,
-   "funding_pct": -0.647,
-   "float_pct": 10.46
+   "last_price": 0.0371,
+   "last_time": 1796932799999,
+   "funding_pct": -0.652,
+   "float_pct": 11.64
   },
   {
    "symbol": "BIO",
@@ -5853,10 +5853,10 @@
    },
    "quiet": true,
    "funding_at_signal": 5e-05,
-   "last_price": 0.01216,
-   "last_time": 1796929199999,
-   "funding_pct": 0.021,
-   "float_pct": 6.83
+   "last_price": 0.01228,
+   "last_time": 1796932799999,
+   "funding_pct": 0.026,
+   "float_pct": 5.92
   },
   {
    "symbol": "NIL",
@@ -5890,10 +5890,10 @@
    },
    "quiet": true,
    "funding_at_signal": 5e-05,
-   "last_price": 0.0376,
-   "last_time": 1796929199999,
-   "funding_pct": -0.647,
-   "float_pct": 14.44
+   "last_price": 0.0371,
+   "last_time": 1796932799999,
+   "funding_pct": -0.652,
+   "float_pct": 15.56
   },
   {
    "symbol": "CKB",
@@ -5911,10 +5911,10 @@
    "quiet": false,
    "funding_at_signal": -0.0007696206,
    "skip": "small",
-   "last_price": 0.001526,
-   "last_time": 1796929199999,
+   "last_price": 0.001513,
+   "last_time": 1796932799999,
    "funding_pct": -0.426,
-   "float_pct": -11.64
+   "float_pct": -10.69
   },
   {
    "symbol": "LA",
@@ -5932,10 +5932,10 @@
    "quiet": false,
    "funding_at_signal": -0.0014979391,
    "skip": "small",
-   "last_price": 0.03219,
-   "last_time": 1796929199999,
-   "funding_pct": -1.537,
-   "float_pct": 10.41
+   "last_price": 0.03205,
+   "last_time": 1796932799999,
+   "funding_pct": -1.682,
+   "float_pct": 10.65
   },
   {
    "symbol": "GWEI",
@@ -5953,10 +5953,10 @@
    "quiet": false,
    "funding_at_signal": 5e-05,
    "skip": "small",
-   "last_price": 0.01004,
-   "last_time": 1796929199999,
-   "funding_pct": 0.01,
-   "float_pct": 4.69
+   "last_price": 0.01,
+   "last_time": 1796932799999,
+   "funding_pct": 0.015,
+   "float_pct": 5.08
   },
   {
    "symbol": "API3",
@@ -5973,10 +5973,10 @@
    "res": {},
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.1562,
-   "last_time": 1796929199999,
-   "funding_pct": -0.554,
-   "float_pct": 4.34
+   "last_price": 0.1548,
+   "last_time": 1796932799999,
+   "funding_pct": -0.62,
+   "float_pct": 5.13
   }
  ],
  "last_daily": "2026-12-10",
@@ -5984,20 +5984,20 @@
  "manage_log": [
   "ROBO/USDT: 派網資料讀取失敗：symbol error",
   "BAN/USDT: 派網資料讀取失敗：symbol error",
-  "KAT/USDT: 38 根",
-  "PONS/USDT: 29 根",
-  "SPK/USDT: 28 根",
+  "KAT/USDT: 39 根",
+  "PONS/USDT: 30 根",
+  "SPK/USDT: 29 根",
+  "NIL/USDT: 26 根",
+  "BIO/USDT: 25 根",
   "NIL/USDT: 25 根",
-  "BIO/USDT: 24 根",
-  "NIL/USDT: 24 根",
-  "CKB/USDT: 17 根",
-  "LA/USDT: 13 根",
-  "GWEI/USDT: 11 根",
-  "API3/USDT: 9 根"
+  "CKB/USDT: 18 根",
+  "LA/USDT: 14 根",
+  "GWEI/USDT: 12 根",
+  "API3/USDT: 10 根"
  ],
  "scan_failed": [],
  "scan_total": 344,
  "scan_seconds": 151,
- "scanned_hour": 1796929200000,
+ "scanned_hour": 1796932800000,
  "scan_last_error": "派網資料讀取失敗：The read operation timed out"
 }
