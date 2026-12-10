@@ -68,7 +68,7 @@
   "API3": 1796893200000
  },
  "last_error": null,
- "last_run": 1796925249537,
+ "last_run": 1796928849870,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -5634,10 +5634,10 @@
    "quiet": false,
    "funding_at_signal": -0.0002946614,
    "skip": "funding",
-   "last_price": 0.002456,
-   "last_time": 1796921999999,
+   "last_price": 0.002469,
+   "last_time": 1796925599999,
    "funding_pct": -7.011,
-   "float_pct": 8.96
+   "float_pct": 8.52
   },
   {
    "symbol": "PONS",
@@ -5671,10 +5671,10 @@
    },
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.1098,
-   "last_time": 1796921999999,
+   "last_price": 0.1102,
+   "last_time": 1796925599999,
    "funding_pct": 0.035,
-   "float_pct": 18.55
+   "float_pct": 18.26
   },
   {
    "symbol": "ALLO",
@@ -5779,10 +5779,10 @@
    "quiet": false,
    "funding_at_signal": 1.35579e-05,
    "skip": "small",
-   "last_price": 0.01169,
-   "last_time": 1796921999999,
+   "last_price": 0.01158,
+   "last_time": 1796925599999,
    "funding_pct": 0.014,
-   "float_pct": 4.36
+   "float_pct": 5.26
   },
   {
    "symbol": "NIL",
@@ -5796,13 +5796,30 @@
    "vol_x": 38.8,
    "rise": 7.46,
    "pionex": "yes",
-   "res": {},
+   "res": {
+    "1x_24h": {
+     "pct": 10.44,
+     "pnl": 10.44,
+     "exit": 0.03761,
+     "exit_time": 1796925599999,
+     "reason": "24小時到期",
+     "funding": -0.647
+    },
+    "2x_24h": {
+     "pct": 20.87,
+     "pnl": 20.87,
+     "exit": 0.03761,
+     "exit_time": 1796925599999,
+     "reason": "24小時到期",
+     "funding": -1.295
+    }
+   },
    "quiet": true,
    "funding_at_signal": 5e-05,
-   "last_price": 0.03826,
-   "last_time": 1796921999999,
+   "last_price": 0.03761,
+   "last_time": 1796925599999,
    "funding_pct": -0.647,
-   "float_pct": 8.9
+   "float_pct": 10.44
   },
   {
    "symbol": "BIO",
@@ -5819,10 +5836,10 @@
    "res": {},
    "quiet": true,
    "funding_at_signal": 5e-05,
-   "last_price": 0.01226,
-   "last_time": 1796921999999,
+   "last_price": 0.01212,
+   "last_time": 1796925599999,
    "funding_pct": 0.021,
-   "float_pct": 6.07
+   "float_pct": 7.14
   },
   {
    "symbol": "NIL",
@@ -5839,10 +5856,10 @@
    "res": {},
    "quiet": true,
    "funding_at_signal": 5e-05,
-   "last_price": 0.03826,
-   "last_time": 1796921999999,
+   "last_price": 0.03761,
+   "last_time": 1796925599999,
    "funding_pct": -0.647,
-   "float_pct": 12.95
+   "float_pct": 14.42
   },
   {
    "symbol": "CKB",
@@ -5860,10 +5877,10 @@
    "quiet": false,
    "funding_at_signal": -0.0007696206,
    "skip": "small",
-   "last_price": 0.001477,
-   "last_time": 1796921999999,
+   "last_price": 0.001516,
+   "last_time": 1796925599999,
    "funding_pct": -0.426,
-   "float_pct": -8.07
+   "float_pct": -10.91
   },
   {
    "symbol": "LA",
@@ -5881,10 +5898,10 @@
    "quiet": false,
    "funding_at_signal": -0.0014979391,
    "skip": "small",
-   "last_price": 0.03231,
-   "last_time": 1796921999999,
+   "last_price": 0.03217,
+   "last_time": 1796925599999,
    "funding_pct": -1.537,
-   "float_pct": 10.08
+   "float_pct": 10.46
   },
   {
    "symbol": "GWEI",
@@ -5902,10 +5919,10 @@
    "quiet": false,
    "funding_at_signal": 5e-05,
    "skip": "small",
-   "last_price": 0.00997,
-   "last_time": 1796921999999,
+   "last_price": 0.00995,
+   "last_time": 1796925599999,
    "funding_pct": 0.01,
-   "float_pct": 5.36
+   "float_pct": 5.55
   },
   {
    "symbol": "API3",
@@ -5922,10 +5939,10 @@
    "res": {},
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.1581,
-   "last_time": 1796921999999,
+   "last_price": 0.1572,
+   "last_time": 1796925599999,
    "funding_pct": -0.554,
-   "float_pct": 3.19
+   "float_pct": 3.73
   }
  ],
  "last_daily": "2026-12-10",
@@ -5933,20 +5950,20 @@
  "manage_log": [
   "ROBO/USDT: 派網資料讀取失敗：symbol error",
   "BAN/USDT: 派網資料讀取失敗：symbol error",
-  "KAT/USDT: 36 根",
-  "PONS/USDT: 27 根",
-  "SPK/USDT: 26 根",
+  "KAT/USDT: 37 根",
+  "PONS/USDT: 28 根",
+  "SPK/USDT: 27 根",
+  "NIL/USDT: 24 根",
+  "BIO/USDT: 23 根",
   "NIL/USDT: 23 根",
-  "BIO/USDT: 22 根",
-  "NIL/USDT: 22 根",
-  "CKB/USDT: 15 根",
-  "LA/USDT: 11 根",
-  "GWEI/USDT: 9 根",
-  "API3/USDT: 7 根"
+  "CKB/USDT: 16 根",
+  "LA/USDT: 12 根",
+  "GWEI/USDT: 10 根",
+  "API3/USDT: 8 根"
  ],
  "scan_failed": [],
  "scan_total": 344,
- "scan_seconds": 150,
- "scanned_hour": 1796922000000,
+ "scan_seconds": 157,
+ "scanned_hour": 1796925600000,
  "scan_last_error": "派網資料讀取失敗：The read operation timed out"
 }
