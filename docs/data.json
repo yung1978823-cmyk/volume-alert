@@ -118,7 +118,7 @@
   "FF": 1797606000000
  },
  "last_error": null,
- "last_run": 1797682098550,
+ "last_run": 1797699885650,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -11761,15 +11761,32 @@
      "exit_time": 1797656399999,
      "reason": "36小時到期",
      "funding": -0.055
+    },
+    "1x_48h": {
+     "pct": 2.56,
+     "pnl": 2.56,
+     "exit": 0.03478,
+     "exit_time": 1797699599999,
+     "reason": "48小時到期",
+     "funding": -0.007
+    },
+    "2x_48h": {
+     "pct": 5.11,
+     "pnl": 5.11,
+     "exit": 0.03478,
+     "exit_time": 1797699599999,
+     "reason": "48小時到期",
+     "funding": -0.015
     }
    },
    "quiet": true,
    "funding_at_signal": 0.0001,
    "skip": "small",
-   "last_price": 0.03499,
-   "last_time": 1797681599999,
-   "funding_pct": -0.017,
-   "float_pct": 1.96
+   "last_price": 0.03478,
+   "last_time": 1797699599999,
+   "funding_pct": -0.007,
+   "float_pct": 2.56,
+   "done": true
   },
   {
    "symbol": "AKE",
@@ -11819,10 +11836,10 @@
    },
    "quiet": true,
    "funding_at_signal": 5e-05,
-   "last_price": 0.0005475,
-   "last_time": 1797681599999,
-   "funding_pct": 0.277,
-   "float_pct": 8.16
+   "last_price": 0.0005481,
+   "last_time": 1797699599999,
+   "funding_pct": 0.304,
+   "float_pct": 8.08
   },
   {
    "symbol": "BEAT",
@@ -11872,10 +11889,10 @@
    },
    "quiet": true,
    "funding_at_signal": 0.0002422477,
-   "last_price": 0.0438,
-   "last_time": 1797681599999,
-   "funding_pct": 0.231,
-   "float_pct": 2.96
+   "last_price": 0.0439,
+   "last_time": 1797699599999,
+   "funding_pct": 0.249,
+   "float_pct": 2.76
   },
   {
    "symbol": "SKY",
@@ -11925,10 +11942,10 @@
    },
    "quiet": true,
    "funding_at_signal": 5e-05,
-   "last_price": 0.04743,
-   "last_time": 1797681599999,
-   "funding_pct": 0.05,
-   "float_pct": 0.45
+   "last_price": 0.04905,
+   "last_time": 1797699599999,
+   "funding_pct": 0.055,
+   "float_pct": -2.95
   },
   {
    "symbol": "KII",
@@ -11978,10 +11995,10 @@
    },
    "quiet": true,
    "funding_at_signal": 5.77007e-05,
-   "last_price": 0.08703,
-   "last_time": 1797681599999,
-   "funding_pct": 0.361,
-   "float_pct": -1.84
+   "last_price": 0.08691,
+   "last_time": 1797699599999,
+   "funding_pct": 0.366,
+   "float_pct": -1.7
   },
   {
    "symbol": "STAR",
@@ -12015,10 +12032,10 @@
    },
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.03873,
-   "last_time": 1797681599999,
-   "funding_pct": 0.353,
-   "float_pct": 3.88
+   "last_price": 0.03957,
+   "last_time": 1797699599999,
+   "funding_pct": 0.358,
+   "float_pct": 1.8
   },
   {
    "symbol": "HANA",
@@ -12124,10 +12141,10 @@
    "quiet": false,
    "funding_at_signal": 5e-05,
    "skip": "small",
-   "last_price": 0.5187,
-   "last_time": 1797681599999,
-   "funding_pct": 0.035,
-   "float_pct": -2.65
+   "last_price": 0.5113,
+   "last_time": 1797699599999,
+   "funding_pct": 0.04,
+   "float_pct": -1.18
   },
   {
    "symbol": "APR",
@@ -12212,14 +12229,31 @@
    "vol_x": 11.0,
    "rise": 10.92,
    "pionex": "yes",
-   "res": {},
+   "res": {
+    "1x_24h": {
+     "pct": -0.62,
+     "pnl": -0.62,
+     "exit": 0.05361,
+     "exit_time": 1797695999999,
+     "reason": "24小時到期",
+     "funding": 0.077
+    },
+    "2x_24h": {
+     "pct": -1.23,
+     "pnl": -1.23,
+     "exit": 0.05361,
+     "exit_time": 1797695999999,
+     "reason": "24小時到期",
+     "funding": 0.153
+    }
+   },
    "quiet": false,
    "funding_at_signal": 8.36324e-05,
    "skip": "small",
-   "last_price": 0.05532,
-   "last_time": 1797681599999,
-   "funding_pct": 0.077,
-   "float_pct": -3.82
+   "last_price": 0.05254,
+   "last_time": 1797699599999,
+   "funding_pct": 0.118,
+   "float_pct": 1.43
   }
  ],
  "last_daily": "2026-12-18",
@@ -12228,20 +12262,18 @@
   "ROBO/USDT: 派網資料讀取失敗：symbol error",
   "BAN/USDT: 派網資料讀取失敗：symbol error",
   "MOVR/USDT: 派網資料讀取失敗：symbol error",
-  "CRO/USDT: 43 根",
-  "AKE/USDT: 42 根",
-  "BEAT/USDT: 41 根",
-  "SKY/USDT: 39 根",
-  "KII/USDT: 38 根",
-  "STAR/USDT: 29 根",
-  "HANA/USDT: 27 根",
-  "ICNT/USDT: 27 根",
-  "APR/USDT: 26 根",
-  "FF/USDT: 20 根"
+  "CRO/USDT: 48 根",
+  "AKE/USDT: 47 根",
+  "BEAT/USDT: 46 根",
+  "SKY/USDT: 44 根",
+  "KII/USDT: 43 根",
+  "STAR/USDT: 34 根",
+  "ICNT/USDT: 32 根",
+  "FF/USDT: 25 根"
  ],
  "scan_failed": [],
  "scan_total": 337,
- "scan_seconds": 140,
+ "scan_seconds": 159,
  "scanned_hour": 1797609600000,
  "scan_last_error": "派網資料讀取失敗：The read operation timed out"
 }
