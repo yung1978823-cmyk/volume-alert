@@ -116,10 +116,11 @@
   "KII": 1797541200000,
   "APR": 1797584400000,
   "FF": 1797606000000,
-  "CYS": 1797750000000
+  "CYS": 1797750000000,
+  "DNA": 1798005600000
  },
  "last_error": null,
- "last_run": 1797985771127,
+ "last_run": 1798010159221,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -12594,14 +12595,31 @@
      "exit_time": 1797951599999,
      "reason": "24小時到期",
      "funding": 0.06
+    },
+    "1x_36h": {
+     "pct": 8.56,
+     "pnl": 8.56,
+     "exit": 0.4173,
+     "exit_time": 1797994799999,
+     "reason": "36小時到期",
+     "funding": 0.045
+    },
+    "2x_36h": {
+     "pct": 17.12,
+     "pnl": 17.12,
+     "exit": 0.4173,
+     "exit_time": 1797994799999,
+     "reason": "36小時到期",
+     "funding": 0.09
     }
    },
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.4179,
-   "last_time": 1797983999999,
-   "funding_pct": 0.045,
-   "float_pct": 8.43
+   "last_price": 0.4029,
+   "last_time": 1798009199999,
+   "funding_pct": 0.05,
+   "float_pct": 11.72,
+   "reminded": true
   },
   {
    "symbol": "CLO",
@@ -12619,10 +12637,26 @@
    "quiet": false,
    "funding_at_signal": 0.0003727523,
    "skip": "small",
-   "last_price": 0.0444,
-   "last_time": 1797983999999,
-   "funding_pct": 0.191,
-   "float_pct": -4.92
+   "last_price": 0.0447,
+   "last_time": 1798009199999,
+   "funding_pct": 0.211,
+   "float_pct": -5.61
+  },
+  {
+   "symbol": "DNA",
+   "name": "DNA/USDT",
+   "pair": "DNA_USDT_PERP",
+   "source": "pionex",
+   "signal_time": 1798005600000,
+   "entry_time": 1798009200000,
+   "entry": 0.1444,
+   "stop": 0.17328,
+   "vol_x": 119.6,
+   "rise": 6.88,
+   "pionex": "yes",
+   "res": {},
+   "quiet": false,
+   "funding_at_signal": 0.0004413108
   }
  ],
  "last_daily": "2026-12-20",
@@ -12631,12 +12665,12 @@
   "ROBO/USDT: 派網資料讀取失敗：symbol error",
   "BAN/USDT: 派網資料讀取失敗：symbol error",
   "MOVR/USDT: 派網資料讀取失敗：symbol error",
-  "ICNT/USDT: 33 根",
-  "CLO/USDT: 13 根"
+  "ICNT/USDT: 40 根",
+  "CLO/USDT: 20 根"
  ],
  "scan_failed": [],
  "scan_total": 337,
- "scan_seconds": 156,
+ "scan_seconds": 154,
  "scanned_hour": 1797908400000,
  "scan_last_error": "派網資料讀取失敗：The read operation timed out"
 }
