@@ -122,7 +122,7 @@
   "USUAL": 1798052400000
  },
  "last_error": null,
- "last_run": 1798102319711,
+ "last_run": 1798129831498,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -12684,15 +12684,32 @@
      "exit_time": 1798066799999,
      "reason": "36小時到期",
      "funding": 0.705
+    },
+    "1x_48h": {
+     "pct": -6.71,
+     "pnl": -6.71,
+     "exit": 0.0453,
+     "exit_time": 1798109999999,
+     "reason": "48小時到期",
+     "funding": 0.531
+    },
+    "2x_48h": {
+     "pct": -13.42,
+     "pnl": -13.42,
+     "exit": 0.0453,
+     "exit_time": 1798109999999,
+     "reason": "48小時到期",
+     "funding": 1.061
     }
    },
    "quiet": false,
    "funding_at_signal": 0.0003727523,
    "skip": "small",
-   "last_price": 0.0441,
-   "last_time": 1798099199999,
-   "funding_pct": 0.531,
-   "float_pct": -3.87
+   "last_price": 0.0454,
+   "last_time": 1798120799999,
+   "funding_pct": 0.614,
+   "float_pct": -6.86,
+   "done": true
   },
   {
    "symbol": "DNA",
@@ -12726,10 +12743,10 @@
    },
    "quiet": false,
    "funding_at_signal": 0.0004413108,
-   "last_price": 0.1273,
-   "last_time": 1798099199999,
-   "funding_pct": -0.044,
-   "float_pct": 11.65
+   "last_price": 0.1292,
+   "last_time": 1798127999999,
+   "funding_pct": 0.018,
+   "float_pct": 10.39
   },
   {
    "symbol": "Q",
@@ -12747,10 +12764,10 @@
    "quiet": true,
    "funding_at_signal": 0.0006302654,
    "skip": "small",
-   "last_price": 0.025665,
-   "last_time": 1798099199999,
-   "funding_pct": 0.022,
-   "float_pct": 18.54
+   "last_price": 0.025855,
+   "last_time": 1798127999999,
+   "funding_pct": 0.032,
+   "float_pct": 17.95
   },
   {
    "symbol": "USUAL",
@@ -12767,10 +12784,10 @@
    "res": {},
    "quiet": true,
    "funding_at_signal": 5e-05,
-   "last_price": 0.01123,
-   "last_time": 1798099199999,
-   "funding_pct": 0.015,
-   "float_pct": 2.72
+   "last_price": 0.01192,
+   "last_time": 1798127999999,
+   "funding_pct": 0.025,
+   "float_pct": -3.24
   }
  ],
  "last_daily": "2026-12-24",
@@ -12779,14 +12796,14 @@
   "ROBO/USDT: 派網資料讀取失敗：symbol error",
   "BAN/USDT: 派網資料讀取失敗：symbol error",
   "MOVR/USDT: 派網資料讀取失敗：symbol error",
-  "CLO/USDT: 45 根",
-  "DNA/USDT: 25 根",
-  "Q/USDT: 12 根",
-  "USUAL/USDT: 12 根"
+  "CLO/USDT: 51 根",
+  "DNA/USDT: 33 根",
+  "Q/USDT: 20 根",
+  "USUAL/USDT: 20 根"
  ],
  "scan_failed": [],
  "scan_total": 337,
- "scan_seconds": 162,
+ "scan_seconds": 133,
  "scanned_hour": 1798099200000,
  "scan_last_error": "派網資料讀取失敗：The read operation timed out"
 }
