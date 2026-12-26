@@ -119,10 +119,11 @@
   "CYS": 1797750000000,
   "DNA": 1798005600000,
   "Q": 1798052400000,
-  "USUAL": 1798052400000
+  "USUAL": 1798052400000,
+  "MOVE": 1798250400000
  },
  "last_error": null,
- "last_run": 1798239308547,
+ "last_run": 1798254003708,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -12922,6 +12923,22 @@
    "funding_pct": 0.06,
    "float_pct": 9.86,
    "done": true
+  },
+  {
+   "symbol": "MOVE",
+   "name": "MOVE/USDT",
+   "pair": "MOVE_USDT_PERP",
+   "source": "pionex",
+   "signal_time": 1798250400000,
+   "entry_time": 1798254000000,
+   "entry": 0.00477,
+   "stop": 0.005724,
+   "vol_x": 32.5,
+   "rise": 7.43,
+   "pionex": "yes",
+   "res": {},
+   "quiet": false,
+   "funding_at_signal": 5e-05
   }
  ],
  "last_daily": "2026-12-24",
@@ -12929,13 +12946,11 @@
  "manage_log": [
   "ROBO/USDT: 派網資料讀取失敗：symbol error",
   "BAN/USDT: 派網資料讀取失敗：symbol error",
-  "MOVR/USDT: 派網資料讀取失敗：symbol error",
-  "Q/USDT: 50 根",
-  "USUAL/USDT: 50 根"
+  "MOVR/USDT: 派網資料讀取失敗：symbol error"
  ],
  "scan_failed": [],
  "scan_total": 337,
- "scan_seconds": 162,
+ "scan_seconds": 134,
  "scanned_hour": 1798236000000,
  "scan_last_error": "派網資料讀取失敗：The read operation timed out"
 }
