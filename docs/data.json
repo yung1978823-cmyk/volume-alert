@@ -95,7 +95,7 @@
   "CRO": 1797523200000,
   "BASED": 1797260400000,
   "BR": 1797260400000,
-  "HOLO": 1797260400000,
+  "HOLO": 1798376400000,
   "CFG": 1798329600000,
   "MEME": 1797296400000,
   "BANK": 1797325200000,
@@ -123,7 +123,7 @@
   "MOVE": 1798250400000
  },
  "last_error": null,
- "last_run": 1798355702059,
+ "last_run": 1798382301505,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -12956,10 +12956,10 @@
    },
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.00424,
-   "last_time": 1798354799999,
-   "funding_pct": -11.641,
-   "float_pct": -0.68
+   "last_price": 0.00417,
+   "last_time": 1798379999999,
+   "funding_pct": -12.131,
+   "float_pct": 0.3
   },
   {
    "symbol": "CFG",
@@ -12977,10 +12977,26 @@
    "quiet": true,
    "funding_at_signal": -0.0001164476,
    "skip": "funding",
-   "last_price": 0.0612,
-   "last_time": 1798354799999,
-   "funding_pct": -0.279,
-   "float_pct": -0.43
+   "last_price": 0.06,
+   "last_time": 1798379999999,
+   "funding_pct": -0.639,
+   "float_pct": 1.17
+  },
+  {
+   "symbol": "HOLO",
+   "name": "HOLO/USDT",
+   "pair": "HOLO_USDT_PERP",
+   "source": "pionex",
+   "signal_time": 1798376400000,
+   "entry_time": 1798380000000,
+   "entry": 0.03801,
+   "stop": 0.045612,
+   "vol_x": 201.2,
+   "rise": 9.38,
+   "pionex": "yes",
+   "res": {},
+   "quiet": false,
+   "funding_at_signal": 5e-05
   }
  ],
  "last_daily": "2026-12-24",
@@ -12989,12 +13005,12 @@
   "ROBO/USDT: 派網資料讀取失敗：symbol error",
   "BAN/USDT: 派網資料讀取失敗：symbol error",
   "MOVR/USDT: 派網資料讀取失敗：symbol error",
-  "MOVE/USDT: 28 根",
-  "CFG/USDT: 6 根"
+  "MOVE/USDT: 35 根",
+  "CFG/USDT: 13 根"
  ],
  "scan_failed": [],
  "scan_total": 337,
- "scan_seconds": 160,
+ "scan_seconds": 132,
  "scanned_hour": 1798329600000,
  "scan_last_error": "派網資料讀取失敗：The read operation timed out"
 }
