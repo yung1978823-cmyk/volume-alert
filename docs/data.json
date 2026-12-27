@@ -123,7 +123,7 @@
   "MOVE": 1798250400000
  },
  "last_error": null,
- "last_run": 1798332533433,
+ "last_run": 1798355702059,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -12936,13 +12936,30 @@
    "vol_x": 32.5,
    "rise": 7.43,
    "pionex": "yes",
-   "res": {},
+   "res": {
+    "1x_24h": {
+     "pct": -0.29,
+     "pnl": -0.29,
+     "exit": 0.00424,
+     "exit_time": 1798340399999,
+     "reason": "24小時到期",
+     "funding": -11.246
+    },
+    "2x_24h": {
+     "pct": -0.57,
+     "pnl": -0.57,
+     "exit": 0.00424,
+     "exit_time": 1798340399999,
+     "reason": "24小時到期",
+     "funding": -22.493
+    }
+   },
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.00466,
-   "last_time": 1798329599999,
-   "funding_pct": -10.889,
-   "float_pct": -8.73
+   "last_price": 0.00424,
+   "last_time": 1798354799999,
+   "funding_pct": -11.641,
+   "float_pct": -0.68
   },
   {
    "symbol": "CFG",
@@ -12959,7 +12976,11 @@
    "res": {},
    "quiet": true,
    "funding_at_signal": -0.0001164476,
-   "skip": "funding"
+   "skip": "funding",
+   "last_price": 0.0612,
+   "last_time": 1798354799999,
+   "funding_pct": -0.279,
+   "float_pct": -0.43
   }
  ],
  "last_daily": "2026-12-24",
@@ -12968,11 +12989,12 @@
   "ROBO/USDT: 派網資料讀取失敗：symbol error",
   "BAN/USDT: 派網資料讀取失敗：symbol error",
   "MOVR/USDT: 派網資料讀取失敗：symbol error",
-  "MOVE/USDT: 21 根"
+  "MOVE/USDT: 28 根",
+  "CFG/USDT: 6 根"
  ],
  "scan_failed": [],
  "scan_total": 337,
- "scan_seconds": 159,
+ "scan_seconds": 160,
  "scanned_hour": 1798329600000,
  "scan_last_error": "派網資料讀取失敗：The read operation timed out"
 }
