@@ -96,7 +96,7 @@
   "BASED": 1797260400000,
   "BR": 1797260400000,
   "HOLO": 1797260400000,
-  "CFG": 1797292800000,
+  "CFG": 1798329600000,
   "MEME": 1797296400000,
   "BANK": 1797325200000,
   "ZEST": 1797300000000,
@@ -123,7 +123,7 @@
   "MOVE": 1798250400000
  },
  "last_error": null,
- "last_run": 1798318438353,
+ "last_run": 1798332533433,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -12939,10 +12939,27 @@
    "res": {},
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.00468,
-   "last_time": 1798315199999,
-   "funding_pct": -9.899,
-   "float_pct": -8.16
+   "last_price": 0.00466,
+   "last_time": 1798329599999,
+   "funding_pct": -10.889,
+   "float_pct": -8.73
+  },
+  {
+   "symbol": "CFG",
+   "name": "CFG/USDT",
+   "pair": "CFG_USDT_PERP",
+   "source": "pionex",
+   "signal_time": 1798329600000,
+   "entry_time": 1798333200000,
+   "entry": 0.0612,
+   "stop": 0.07344,
+   "vol_x": 105.2,
+   "rise": 6.25,
+   "pionex": "yes",
+   "res": {},
+   "quiet": true,
+   "funding_at_signal": -0.0001164476,
+   "skip": "funding"
   }
  ],
  "last_daily": "2026-12-24",
@@ -12951,11 +12968,11 @@
   "ROBO/USDT: 派網資料讀取失敗：symbol error",
   "BAN/USDT: 派網資料讀取失敗：symbol error",
   "MOVR/USDT: 派網資料讀取失敗：symbol error",
-  "MOVE/USDT: 17 根"
+  "MOVE/USDT: 21 根"
  ],
  "scan_failed": [],
  "scan_total": 337,
- "scan_seconds": 162,
- "scanned_hour": 1798315200000,
+ "scan_seconds": 159,
+ "scanned_hour": 1798329600000,
  "scan_last_error": "派網資料讀取失敗：The read operation timed out"
 }
