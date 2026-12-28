@@ -107,7 +107,7 @@
   "GRVT": 1797429600000,
   "XAN": 1797451200000,
   "NOT": 1797472800000,
-  "ELSA": 1797480000000,
+  "ELSA": 1798434000000,
   "SIREN": 1797483600000,
   "EGLD": 1797498000000,
   "AKE": 1797526800000,
@@ -123,7 +123,7 @@
   "MOVE": 1798250400000
  },
  "last_error": null,
- "last_run": 1798415599425,
+ "last_run": 1798439571563,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -12968,14 +12968,32 @@
      "exit_time": 1798383599999,
      "reason": "36小時到期",
      "funding": -24.261
+    },
+    "1x_48h": {
+     "pct": 3.25,
+     "pnl": 3.25,
+     "exit": 0.00401,
+     "exit_time": 1798426799999,
+     "reason": "48小時到期",
+     "funding": -12.531
+    },
+    "2x_48h": {
+     "pct": 6.5,
+     "pnl": 6.5,
+     "exit": 0.00401,
+     "exit_time": 1798426799999,
+     "reason": "48小時到期",
+     "funding": -25.061
     }
    },
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.00416,
-   "last_time": 1798412399999,
-   "funding_pct": -12.448,
-   "float_pct": 0.19
+   "last_price": 0.00406,
+   "last_time": 1798437599999,
+   "funding_pct": -12.595,
+   "float_pct": 2.14,
+   "done": true,
+   "reminded": true
   },
   {
    "symbol": "CFG",
@@ -12996,7 +13014,9 @@
    "last_price": 0.061,
    "last_time": 1798412399999,
    "funding_pct": -0.871,
-   "float_pct": -0.69
+   "float_pct": -0.69,
+   "done": true,
+   "delisted": true
   },
   {
    "symbol": "HOLO",
@@ -13013,10 +13033,26 @@
    "res": {},
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.03377,
-   "last_time": 1798412399999,
-   "funding_pct": -0.442,
-   "float_pct": 10.56
+   "last_price": 0.03449,
+   "last_time": 1798437599999,
+   "funding_pct": -0.851,
+   "float_pct": 8.26
+  },
+  {
+   "symbol": "ELSA",
+   "name": "ELSA/USDT",
+   "pair": "ELSA_USDT_PERP",
+   "source": "pionex",
+   "signal_time": 1798434000000,
+   "entry_time": 1798437600000,
+   "entry": 0.08955,
+   "stop": 0.10746,
+   "vol_x": 22.6,
+   "rise": 10.47,
+   "pionex": "yes",
+   "res": {},
+   "quiet": false,
+   "funding_at_signal": 5e-05
   }
  ],
  "last_daily": "2026-12-24",
@@ -13025,13 +13061,13 @@
   "ROBO/USDT: 派網資料讀取失敗：symbol error",
   "BAN/USDT: 派網資料讀取失敗：symbol error",
   "MOVR/USDT: 派網資料讀取失敗：symbol error",
-  "MOVE/USDT: 44 根",
-  "CFG/USDT: 22 根",
-  "HOLO/USDT: 9 根"
+  "MOVE/USDT: 51 根",
+  "CFG/USDT: 派網資料讀取失敗：symbol error",
+  "HOLO/USDT: 16 根"
  ],
  "scan_failed": [],
- "scan_total": 337,
- "scan_seconds": 155,
+ "scan_total": 328,
+ "scan_seconds": 140,
  "scanned_hour": 1798412400000,
  "scan_last_error": "派網資料讀取失敗：The read operation timed out"
 }
