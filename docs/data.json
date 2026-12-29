@@ -124,7 +124,7 @@
   "FOGO": 1798477200000
  },
  "last_error": null,
- "last_run": 1798509249497,
+ "last_run": 1798536966525,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -13047,14 +13047,30 @@
      "exit_time": 1798466399999,
      "reason": "24小時到期",
      "funding": -3.982
+    },
+    "1x_36h": {
+     "pct": -2.25,
+     "pnl": -2.25,
+     "exit": 0.03769,
+     "exit_time": 1798509599999,
+     "reason": "36小時到期",
+     "funding": -2.938
+    },
+    "2x_36h": {
+     "pct": -4.49,
+     "pnl": -4.49,
+     "exit": 0.03769,
+     "exit_time": 1798509599999,
+     "reason": "36小時到期",
+     "funding": -5.877
     }
    },
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.03764,
-   "last_time": 1798505999999,
-   "funding_pct": -2.938,
-   "float_pct": -2.11,
+   "last_price": 0.03577,
+   "last_time": 1798534799999,
+   "funding_pct": -3.507,
+   "float_pct": 2.24,
    "reminded": true
   },
   {
@@ -13069,13 +13085,30 @@
    "vol_x": 22.6,
    "rise": 10.47,
    "pionex": "yes",
-   "res": {},
+   "res": {
+    "1x_24h": {
+     "pct": 0.92,
+     "pnl": 0.92,
+     "exit": 0.08871,
+     "exit_time": 1798523999999,
+     "reason": "24小時到期",
+     "funding": 0.134
+    },
+    "2x_24h": {
+     "pct": 1.84,
+     "pnl": 1.84,
+     "exit": 0.08871,
+     "exit_time": 1798523999999,
+     "reason": "24小時到期",
+     "funding": 0.268
+    }
+   },
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.08887,
-   "last_time": 1798505999999,
-   "funding_pct": 0.107,
-   "float_pct": 0.72
+   "last_price": 0.0933,
+   "last_time": 1798534799999,
+   "funding_pct": 0.148,
+   "float_pct": -4.19
   },
   {
    "symbol": "FOGO",
@@ -13092,10 +13125,10 @@
    "res": {},
    "quiet": true,
    "funding_at_signal": 5e-05,
-   "last_price": 0.001403,
-   "last_time": 1798505999999,
-   "funding_pct": -0.17,
-   "float_pct": -3.33
+   "last_price": 0.001338,
+   "last_time": 1798534799999,
+   "funding_pct": -0.172,
+   "float_pct": 1.44
   }
  ],
  "last_daily": "2026-12-29",
@@ -13105,13 +13138,13 @@
   "BAN/USDT: 派網資料讀取失敗：symbol error",
   "MOVR/USDT: 派網資料讀取失敗：symbol error",
   "CFG/USDT: 派網資料讀取失敗：symbol error",
-  "HOLO/USDT: 35 根",
-  "ELSA/USDT: 19 根",
-  "FOGO/USDT: 7 根"
+  "HOLO/USDT: 43 根",
+  "ELSA/USDT: 27 根",
+  "FOGO/USDT: 15 根"
  ],
  "scan_failed": [],
  "scan_total": 328,
- "scan_seconds": 146,
+ "scan_seconds": 159,
  "scanned_hour": 1798506000000,
  "scan_last_error": "派網資料讀取失敗：The read operation timed out"
 }
