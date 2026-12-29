@@ -124,7 +124,7 @@
   "FOGO": 1798477200000
  },
  "last_error": null,
- "last_run": 1798536966525,
+ "last_run": 1798567223484,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -13063,15 +13063,32 @@
      "exit_time": 1798509599999,
      "reason": "36小時到期",
      "funding": -5.877
+    },
+    "1x_48h": {
+     "pct": 4.24,
+     "pnl": 4.24,
+     "exit": 0.03498,
+     "exit_time": 1798552799999,
+     "reason": "48小時到期",
+     "funding": -3.578
+    },
+    "2x_48h": {
+     "pct": 8.49,
+     "pnl": 8.49,
+     "exit": 0.03498,
+     "exit_time": 1798552799999,
+     "reason": "48小時到期",
+     "funding": -7.156
     }
    },
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.03577,
-   "last_time": 1798534799999,
-   "funding_pct": -3.507,
-   "float_pct": 2.24,
-   "reminded": true
+   "last_price": 0.03627,
+   "last_time": 1798563599999,
+   "funding_pct": -3.627,
+   "float_pct": 0.8,
+   "reminded": true,
+   "done": true
   },
   {
    "symbol": "ELSA",
@@ -13101,14 +13118,30 @@
      "exit_time": 1798523999999,
      "reason": "24小時到期",
      "funding": 0.268
+    },
+    "1x_36h": {
+     "pct": -8.97,
+     "pnl": -8.97,
+     "exit": 0.09763,
+     "exit_time": 1798567199999,
+     "reason": "36小時到期",
+     "funding": 0.203
+    },
+    "2x_36h": {
+     "pct": -17.94,
+     "pnl": -17.94,
+     "exit": 0.09763,
+     "exit_time": 1798567199999,
+     "reason": "36小時到期",
+     "funding": 0.406
     }
    },
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.0933,
-   "last_time": 1798534799999,
-   "funding_pct": 0.148,
-   "float_pct": -4.19
+   "last_price": 0.09763,
+   "last_time": 1798567199999,
+   "funding_pct": 0.203,
+   "float_pct": -8.97
   },
   {
    "symbol": "FOGO",
@@ -13122,13 +13155,30 @@
    "vol_x": 20.8,
    "rise": 8.01,
    "pionex": "yes",
-   "res": {},
+   "res": {
+    "1x_24h": {
+     "pct": 5.03,
+     "pnl": 5.03,
+     "exit": 0.001286,
+     "exit_time": 1798567199999,
+     "reason": "24小時到期",
+     "funding": -0.399
+    },
+    "2x_24h": {
+     "pct": 10.06,
+     "pnl": 10.06,
+     "exit": 0.001286,
+     "exit_time": 1798567199999,
+     "reason": "24小時到期",
+     "funding": -0.797
+    }
+   },
    "quiet": true,
    "funding_at_signal": 5e-05,
-   "last_price": 0.001338,
-   "last_time": 1798534799999,
-   "funding_pct": -0.172,
-   "float_pct": 1.44
+   "last_price": 0.001286,
+   "last_time": 1798567199999,
+   "funding_pct": -0.399,
+   "float_pct": 5.03
   }
  ],
  "last_daily": "2026-12-29",
@@ -13138,13 +13188,13 @@
   "BAN/USDT: 派網資料讀取失敗：symbol error",
   "MOVR/USDT: 派網資料讀取失敗：symbol error",
   "CFG/USDT: 派網資料讀取失敗：symbol error",
-  "HOLO/USDT: 43 根",
-  "ELSA/USDT: 27 根",
-  "FOGO/USDT: 15 根"
+  "HOLO/USDT: 51 根",
+  "ELSA/USDT: 36 根",
+  "FOGO/USDT: 24 根"
  ],
  "scan_failed": [],
  "scan_total": 328,
- "scan_seconds": 159,
+ "scan_seconds": 170,
  "scanned_hour": 1798506000000,
  "scan_last_error": "派網資料讀取失敗：The read operation timed out"
 }
