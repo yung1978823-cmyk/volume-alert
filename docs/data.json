@@ -126,7 +126,7 @@
   "PROVE": 1798678800000
  },
  "last_error": null,
- "last_run": 1798714504146,
+ "last_run": 1798742750095,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -13332,14 +13332,30 @@
      "exit_time": 1798696799999,
      "reason": "24小時到期",
      "funding": 0.06
+    },
+    "1x_36h": {
+     "pct": 3.22,
+     "pnl": 3.22,
+     "exit": 0.02876,
+     "exit_time": 1798739999999,
+     "reason": "36小時到期",
+     "funding": 0.045
+    },
+    "2x_36h": {
+     "pct": 6.45,
+     "pnl": 6.45,
+     "exit": 0.02876,
+     "exit_time": 1798739999999,
+     "reason": "36小時到期",
+     "funding": 0.09
     }
    },
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.0299,
-   "last_time": 1798711199999,
-   "funding_pct": 0.035,
-   "float_pct": -0.62
+   "last_price": 0.02876,
+   "last_time": 1798739999999,
+   "funding_pct": 0.045,
+   "float_pct": 3.22
   },
   {
    "symbol": "OPN",
@@ -13369,15 +13385,31 @@
      "exit_time": 1798696799999,
      "reason": "24小時到期",
      "funding": 0.06
+    },
+    "1x_36h": {
+     "pct": 5.73,
+     "pnl": 5.73,
+     "exit": 0.0226,
+     "exit_time": 1798739999999,
+     "reason": "36小時到期",
+     "funding": 0.045
+    },
+    "2x_36h": {
+     "pct": 11.46,
+     "pnl": 11.46,
+     "exit": 0.0226,
+     "exit_time": 1798739999999,
+     "reason": "36小時到期",
+     "funding": 0.09
     }
    },
    "quiet": false,
    "funding_at_signal": 5e-05,
    "skip": "small",
-   "last_price": 0.0242,
-   "last_time": 1798711199999,
-   "funding_pct": 0.035,
-   "float_pct": -0.95
+   "last_price": 0.0226,
+   "last_time": 1798739999999,
+   "funding_pct": 0.045,
+   "float_pct": 5.73
   },
   {
    "symbol": "COLLECT",
@@ -13464,10 +13496,10 @@
    "res": {},
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.1134,
-   "last_time": 1798711199999,
-   "funding_pct": -2.539,
-   "float_pct": 11.98
+   "last_price": 0.1076,
+   "last_time": 1798739999999,
+   "funding_pct": -3.459,
+   "float_pct": 15.43
   }
  ],
  "last_daily": "2026-12-29",
@@ -13477,15 +13509,13 @@
   "BAN/USDT: 派網資料讀取失敗：symbol error",
   "MOVR/USDT: 派網資料讀取失敗：symbol error",
   "CFG/USDT: 派網資料讀取失敗：symbol error",
-  "FLUID/USDT: 28 根",
-  "MYX/USDT: 28 根",
-  "OPN/USDT: 28 根",
-  "COLLECT/USDT: 19 根",
-  "PROVE/USDT: 8 根"
+  "MYX/USDT: 36 根",
+  "OPN/USDT: 36 根",
+  "PROVE/USDT: 16 根"
  ],
  "scan_failed": [],
  "scan_total": 328,
- "scan_seconds": 142,
- "scanned_hour": 1798711200000,
+ "scan_seconds": 166,
+ "scanned_hour": 1798740000000,
  "scan_last_error": "派網資料讀取失敗：The read operation timed out"
 }
