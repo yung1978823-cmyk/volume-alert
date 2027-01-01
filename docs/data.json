@@ -127,7 +127,7 @@
   "USELESS": 1798819200000
  },
  "last_error": null,
- "last_run": 1798824300393,
+ "last_run": 1798846658340,
  "rules": {
   "vol_x": 10,
   "rise_pct": 5.0,
@@ -13566,10 +13566,10 @@
    },
    "quiet": false,
    "funding_at_signal": 5e-05,
-   "last_price": 0.104,
-   "last_time": 1798822799999,
-   "funding_pct": -5.342,
-   "float_pct": 16.25
+   "last_price": 0.0996,
+   "last_time": 1798844399999,
+   "funding_pct": -5.355,
+   "float_pct": 19.55
   },
   {
    "symbol": "USELESS",
@@ -13586,7 +13586,11 @@
    "res": {},
    "quiet": true,
    "funding_at_signal": 5e-05,
-   "skip": "small"
+   "skip": "small",
+   "last_price": 0.09699,
+   "last_time": 1798844399999,
+   "funding_pct": 0.005,
+   "float_pct": 13.14
   }
  ],
  "last_daily": "2026-12-29",
@@ -13596,11 +13600,12 @@
   "BAN/USDT: 派網資料讀取失敗：symbol error",
   "MOVR/USDT: 派網資料讀取失敗：symbol error",
   "CFG/USDT: 派網資料讀取失敗：symbol error",
-  "PROVE/USDT: 39 根"
+  "PROVE/USDT: 45 根",
+  "USELESS/USDT: 6 根"
  ],
  "scan_failed": [],
  "scan_total": 328,
- "scan_seconds": 163,
+ "scan_seconds": 141,
  "scanned_hour": 1798740000000,
  "scan_last_error": "派網資料讀取失敗：The read operation timed out"
 }
